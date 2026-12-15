@@ -75,7 +75,7 @@ const working = certificates.filter((c) => c.status !== 'earned')
 const short = (name: string) =>
   name
     .replace('Project Management Professional (PMP)', 'PMP')
-    .replace('AWS Certified AI Practitioner', 'AWS AI Practitioner')
+    .replace('AWS Educate Introduction to Generative AI', 'AWS Generative AI')
     .replace('Microsoft Power BI Data Analyst (PL-300)', 'Power BI PL-300')
     .replace('Microsoft Azure AI-103', 'Azure AI-103')
     .replace('Entry Certificate in Business Analysis (ECBA)', 'IIBA ECBA')
@@ -116,7 +116,7 @@ const badges: JournalSpread = {
       caption: 'AWS',
       zoom: {
         title: 'Introduction to Generative AI',
-        text: 'AWS Educate training badge, issued by AWS Training and Certification.',
+        text: 'AWS Educate training badge from AWS Training and Certification.',
         images: [cert('aws-genai.webp')],
       },
     },

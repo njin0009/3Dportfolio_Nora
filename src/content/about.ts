@@ -15,9 +15,10 @@ export const certificates: Certificate[] = [
     status: 'earned',
   },
   {
-    name: 'AWS Certified AI Practitioner',
-    issuer: 'Amazon Web Services',
+    name: 'AWS Educate Introduction to Generative AI',
+    issuer: 'AWS Training and Certification',
     status: 'earned',
+    note: 'Training badge',
   },
   {
     name: 'Microsoft Power BI Data Analyst (PL-300)',
