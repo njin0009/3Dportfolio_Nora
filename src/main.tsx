@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  FileText,
   Hand,
   Map,
   Menu,
@@ -27,6 +28,15 @@ import './style.css'
 import './panels.css'
 
 const total = islands.length
+const sections: [Panel, string][] = [
+  ['map', 'Journey'],
+  ['projects', 'Projects'],
+  ['about', 'About'],
+  ['certificates', 'Certificates'],
+  ['interests', 'Interests'],
+  ['plan', 'Career plan'],
+  ['resume', 'Résumé'],
+]
 function App() {
   const [level, setLevel] = useState(0),
     [panel, setPanel] = useState<Panel | null>(null)
@@ -57,6 +67,7 @@ function App() {
       if (e.key === 'ArrowRight') go(level + 1)
       if (e.key === 'ArrowLeft') go(level - 1)
       if (e.key.toLowerCase() === 'm') open('map')
+      if (e.key.toLowerCase() === 'r') open('resume')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -69,15 +80,17 @@ function App() {
           <img src="./orbit.svg" alt="" />
           Nora Jin
         </button>
-        <nav className={menu ? 'show' : ''}>
-          <button className={home ? 'selected' : ''} onClick={() => go(0)}>
-            Home
-          </button>
-          <button className={!home ? 'selected' : ''} onClick={() => open('map')}>
-            Journey
-          </button>
-          <button onClick={() => open('projects')}>Projects</button>
-          <button onClick={() => open('about')}>About</button>
+        <nav className={menu ? 'show' : ''} aria-label="Sections">
+          {sections.map(([view, label]) => (
+            <button
+              key={view}
+              className={(panel ?? 'map') === view ? 'selected' : ''}
+              aria-current={panel === view ? 'page' : undefined}
+              onClick={() => open(view)}
+            >
+              {label}
+            </button>
+          ))}
         </nav>
         <div className="tools">
           <button
@@ -136,8 +149,24 @@ function App() {
         </h1>
         {home && (
           <div className="identity">
-            Product &amp; software engineer <span aria-hidden="true">✦</span> Melbourne
+            Business analyst who builds <span aria-hidden="true">✦</span> Melbourne
           </div>
+        )}
+        {!home && choice === null && (
+          <dl className="factline">
+            <div>
+              <dt>Role</dt>
+              <dd>{chapter.facts.role}</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>{chapter.facts.when}</dd>
+            </div>
+            <div>
+              <dt>Result</dt>
+              <dd>{chapter.facts.result}</dd>
+            </div>
+          </dl>
         )}
         <p key={choice} className={choice === null ? '' : 'answer'}>
           {choice === null ? here.intro : chapter.choices[choice][1]}
@@ -151,6 +180,10 @@ function App() {
             <button className="glass" onClick={() => open('map')}>
               <Map size={20} />
               Career map
+            </button>
+            <button className="glass" onClick={() => open('resume')}>
+              <FileText size={19} />
+              Résumé view
             </button>
           </div>
         ) : choice === null ? (

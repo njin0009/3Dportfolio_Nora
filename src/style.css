@@ -1091,3 +1091,113 @@ h1 {
     max-width: 100%;
   }
 }
+
+/* ClaudeFine1: section menu with seven entries, fact line before each decision */
+nav {
+  gap: clamp(16px, 1.75vw, 36px);
+}
+nav button {
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+@media (max-width: 1240px) {
+  nav {
+    display: none;
+  }
+  .menu {
+    display: flex;
+  }
+  nav.show {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    top: 56px;
+    left: auto;
+    right: 0;
+    transform: none;
+    padding: 12px;
+    background: #f8fcff;
+    color: var(--ink);
+    box-shadow: 0 12px 48px #20498838;
+    border-radius: 22px;
+    width: 210px;
+  }
+  nav.show button {
+    border-radius: 12px;
+    text-shadow: none;
+    text-align: left;
+    padding: 11px 14px;
+  }
+  nav.show button:hover,
+  nav.show .selected {
+    background: #e6effa;
+  }
+  nav.show button:after {
+    display: none;
+  }
+}
+.actions {
+  flex-wrap: wrap;
+}
+.factline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 26px;
+  margin: 0.9em 0 0;
+  padding: 11px 18px;
+  width: fit-content;
+  max-width: min(100%, 34em);
+  border-radius: 16px;
+  background: #0a1a4a55;
+  border: 1px solid #ffffff2e;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  animation: arrive 0.38s ease-out;
+}
+.factline div:first-child {
+  grid-column: 1 / -1;
+}
+.factline dt {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sun);
+}
+.factline dd {
+  margin: 2px 0 0;
+  font-size: clamp(13px, 0.95vw, 17px);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.intro.chapter p {
+  margin-top: 0.7em;
+}
+@media (max-aspect-ratio: 10/11), (max-width: 730px) and (orientation: portrait) {
+  .factline {
+    display: block;
+    margin-inline: auto;
+    padding: 7px 14px;
+    text-align: center;
+  }
+  .factline dt,
+  .factline div:last-child {
+    display: none;
+  }
+  .factline div {
+    display: inline;
+  }
+  .factline dd {
+    display: inline;
+    font-size: 12.5px;
+  }
+  .factline div:nth-child(2) dd:before {
+    content: ' · ';
+  }
+}
+@media (orientation: landscape) and (max-height: 630px) {
+  .factline {
+    display: none;
+  }
+}

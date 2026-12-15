@@ -16,8 +16,18 @@ import { profile, projects, type Story } from '../content/portfolio'
 
 import { chapters, islands } from '../content/journey'
 import { stops } from './Stops'
+import { Certificates, Interests, Plan, Resume } from './Sections'
 
-export type Panel = 'contact' | 'about' | 'projects' | 'map' | 'story'
+export type Panel =
+  | 'contact'
+  | 'about'
+  | 'projects'
+  | 'map'
+  | 'story'
+  | 'certificates'
+  | 'interests'
+  | 'plan'
+  | 'resume'
 type Props = {
   panel: Panel
   level: number
@@ -271,6 +281,10 @@ export default function Panels({ panel, level, close, open, go }: Props) {
           </button>
         </div>
         {panel === 'contact' && <Contact />}
+        {panel === 'certificates' && <Certificates />}
+        {panel === 'interests' && <Interests />}
+        {panel === 'plan' && <Plan open={open} />}
+        {panel === 'resume' && <Resume go={go} />}
         {panel === 'about' && (
           <>
             <PersonalJourney />

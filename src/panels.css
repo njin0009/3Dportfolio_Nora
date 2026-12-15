@@ -527,3 +527,199 @@ dialog .bridge {
 .tiles .here span {
   color: var(--sun);
 }
+
+/* ClaudeFine1: certificates, interests, career plan, résumé (dark observatory theme) */
+dialog p.minor svg {
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+.cert-grid,
+.interest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 18px 0 28px;
+}
+.cert,
+.interest-grid article {
+  border-radius: 20px;
+  padding: 16px 18px;
+  border: 1px solid #9caef33d;
+  background: linear-gradient(135deg, #7e76cc22, #5696bc0a);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cert svg {
+  width: 24px;
+  height: 24px;
+  color: #9fb4ff;
+}
+.cert.earned {
+  border-color: #ffdb4970;
+  background: linear-gradient(135deg, #ffdb4924, #ffdb4908);
+}
+.cert.earned svg {
+  color: var(--sun);
+}
+.cert b,
+.interest-grid b {
+  font-family: var(--round);
+  font-size: 17px;
+  line-height: 1.25;
+  color: #f0f3ff;
+}
+.cert small {
+  color: #bdcbe5;
+  font-weight: 600;
+}
+.interest-grid i {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #253351;
+  display: grid;
+  place-items: center;
+  color: var(--sun);
+}
+.interest-grid p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.skill-groups {
+  margin: 10px 0 0;
+}
+.skill-groups div {
+  margin-bottom: 12px;
+}
+.skill-groups dt {
+  font-weight: 750;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #f0f3ff;
+}
+.skill-groups dd {
+  margin: 0;
+}
+.plan {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 26px 8px;
+  border-left: 3px solid var(--sun);
+}
+.plan li {
+  padding: 4px 0 18px 22px;
+  position: relative;
+}
+.plan li:before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 6px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--sun);
+  border: 4px solid #101a36;
+}
+.plan small,
+.timeline small {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b8b2ff;
+}
+.plan b,
+.timeline b {
+  display: block;
+  font-family: var(--round);
+  font-size: 19px;
+  margin-top: 3px;
+  color: #f0f3ff;
+}
+.plan p {
+  margin: 4px 0 0;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 10px;
+  position: static;
+  transform: none;
+}
+.jump a {
+  padding: 7px 13px;
+  border-radius: 30px;
+  background: #253351;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #edf2ff;
+  text-decoration: none;
+}
+.jump a:hover {
+  background: var(--sun);
+  color: #142b4b;
+}
+.resume h3 {
+  scroll-margin-top: 80px;
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid #9caef32e;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline > li {
+  padding: 4px 0 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px dashed #9caef32e;
+}
+.timeline > li:last-child {
+  border-bottom: none;
+}
+.timeline .org {
+  font-weight: 650;
+  color: #9fb4ff;
+  font-size: 14.5px;
+}
+.timeline ul,
+.plain {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #bdcbe5;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.plain b {
+  color: #f0f3ff;
+}
+.plain li {
+  margin-bottom: 6px;
+}
+.plain a {
+  margin-left: 8px;
+  color: #9fb4ff;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.plain a svg {
+  width: 14px;
+  vertical-align: -2px;
+}
+.story-link {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sun);
+  gap: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.story-link:hover {
+  text-decoration: underline;
+}

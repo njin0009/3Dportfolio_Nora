@@ -6,6 +6,8 @@ type Chapter = {
   setting: string
   title: string
   intro: string
+  /** Shown before the decision: who I was, when, and what came of it. */
+  facts: { role: string; when: string; result: string }
   choices: [Choice, Choice]
   story: Story
   bridge: string
@@ -26,6 +28,11 @@ export const chapters: Chapter[] = [
     title: 'Ship or wait?',
     intro:
       'After automating Volvo dashboard tests in Python, I helped set release criteria for Polestar. Teams in China and Sweden disagreed. Where would you start?',
+    facts: {
+      role: 'Senior Product Development Engineer · ECARX',
+      when: 'Jun 2023 – Apr 2024',
+      result: 'Teams in China and Sweden agreed go/no-go criteria',
+    },
     choices: [
       [
         'Run more tests',
@@ -38,7 +45,7 @@ export const chapters: Chapter[] = [
     ],
     story: {
       title: 'Two teams, one release',
-      role: 'Product manager · ECARX · 2023–24',
+      role: 'Senior Product Development Engineer · ECARX · 2023–24',
       image: 'v3.jpg',
       intro:
         'I knew how to test a dashboard. Deciding whether to ship an update meant learning how other people weighed the same evidence.',
@@ -66,6 +73,11 @@ export const chapters: Chapter[] = [
     title: 'Who to ask?',
     intro:
       'Around 60 people helped us test PathwayIQ over three iterations. To understand how teenagers choose a career, who would you interview first?',
+    facts: {
+      role: 'Product research · Monash',
+      when: '2025 – 26',
+      result: 'Around 60 students, teachers and advisers heard',
+    },
     choices: [
       [
         'Students',
@@ -106,6 +118,11 @@ export const chapters: Chapter[] = [
     title: '238 careers',
     intro:
       'I built the PathwayIQ quiz and comparison tool for Victorian students. At sixteen, would you want one top match or a shortlist you could compare?',
+    facts: {
+      role: 'Full-stack developer & delivery lead',
+      when: 'Apr – Jul 2026',
+      result: '238 careers students can compare side by side',
+    },
     choices: [
       [
         'One match',
@@ -146,6 +163,11 @@ export const chapters: Chapter[] = [
     title: 'AI offline',
     intro:
       'I managed releases for our team of five. In production, the browser blocked our AI requests. Would you take the assistant offline or change how it connects?',
+    facts: {
+      role: 'Release lead · team of five',
+      when: '2026',
+      result: 'Assistant restored and launched at the Monash Expo',
+    },
     choices: [
       [
         'Pause the feature',
@@ -188,6 +210,11 @@ export const chapters: Chapter[] = [
     title: 'All clear?',
     intro:
       'I found missing pages on three council sites after the crawler reported success. How would you decide whether the migration was ready?',
+    facts: {
+      role: 'Business analyst · Symphony3',
+      when: '2026',
+      result: 'Unresolved pages flagged for human review',
+    },
     choices: [
       [
         'Retry the crawl',
