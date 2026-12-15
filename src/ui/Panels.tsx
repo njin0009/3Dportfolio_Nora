@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
-import { ArrowLeft, Download, Mail, X } from 'lucide-react'
+import { ArrowLeft, Download, X } from 'lucide-react'
 import { RESUME } from '../content/portfolio'
 import { journalPanels, spreadFor, spreads } from '../content/journal'
 import Journal from './Journal'
@@ -25,7 +25,7 @@ function JournalPanel({
       className="book"
       spreads={spreads}
       title="Nora’s journal"
-      meta={spreads[at].label + ' · ' + (at + 1) + ' / ' + spreads.length + ' · tap a note'}
+      meta={spreads[at].label + ' · ' + (at + 1) + ' / ' + spreads.length}
       height="var(--book-h)"
       initialIndex={at}
       jump={jump}
@@ -36,28 +36,7 @@ function JournalPanel({
         closeRef.current = null
         go(stop)
       }}
-      extras={
-        <>
-          <a
-            className="jsc-btn"
-            href={RESUME}
-            download
-            aria-label="Download résumé (PDF)"
-            title="Résumé PDF"
-          >
-            <Download />
-          </a>
-          <button
-            type="button"
-            className="jsc-btn"
-            aria-label="Say hi"
-            title="Say hi"
-            onClick={() => setJump({ to: spreads.length - 1 })}
-          >
-            <Mail />
-          </button>
-        </>
-      }
+      bare
     />
   )
 }

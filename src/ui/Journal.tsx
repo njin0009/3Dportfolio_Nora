@@ -81,6 +81,8 @@ export interface JournalSpreadCarouselProps {
   onClose?: () => void
   /** Called when a zoomed note's play button is pressed. */
   onPlay?: (stop: number) => void
+  /** Just the book: no backdrop panel, title or button bar. The close button sits on the book. */
+  bare?: boolean
   /** Filled with a function that shuts the book, then calls onClose. */
   closeRef?: React.MutableRefObject<(() => void) | null>
 }
@@ -95,16 +97,18 @@ export function clamp(v: number, lo: number, hi: number): number {
 }
 
 /** Spread shape for a stage: 5:4 on wide stages, taller pages on a portrait phone. */
-export function spreadAspect(stageW: number, stageH: number): number {
-  return stageW < 640 && stageH > stageW ? 0.86 : 1.25
+export function spreadAspect(stageW: number, stageH: number, bare = false): number {
+  return stageW < 640 && stageH > stageW ? (bare ? 0.74 : 0.86) : 1.25
 }
 
 /** Spread width for a stage, keeping room for the side stacks. */
-export function spreadWidth(stageW: number, stageH: number): number {
+export function spreadWidth(stageW: number, stageH: number, bare = false): number {
   if (stageW <= 0 || stageH <= 0) return 0
   const narrow = stageW < 640
+  const share = narrow ? (bare ? 0.9 : 0.84) : bare ? 0.6 : 0.54
+  const tall = bare ? 0.84 : 0.9
   return Math.round(
-    Math.min(stageW * (narrow ? 0.84 : 0.54), stageH * 0.9 * spreadAspect(stageW, stageH), 980),
+    Math.min(stageW * share, stageH * tall * spreadAspect(stageW, stageH, bare), bare ? 1240 : 980),
   )
 }
 
@@ -229,14 +233,18 @@ const CSS =
   `.jsc-cover-f i{font-family:${HAND};font-style:normal;font-size:calc(var(--jsc-w) * .034);opacity:.8;margin-top:.5em}` +
   '.jsc-cover-f::after{content:"";position:absolute;right:12%;top:0;bottom:0;width:calc(var(--jsc-w) * .022);background:#f3c24f;box-shadow:0 0 4px rgba(0,0,0,.3)}' +
   '.jsc-cover-b{transform:rotateY(180deg);border-radius:calc(var(--jsc-w) * .03) 0 0 calc(var(--jsc-w) * .03) !important;background:#e9e1cf}' +
+  // Just the book: no panel, title or bar; the close button sits on the book's top corner.
+  '.jsc-root[data-bare]{background:none;border-radius:0;grid-template-rows:minmax(0,1fr)}' +
+  '.jsc-root[data-bare] .jsc-floor{opacity:.35}' +
+  '.jsc-root[data-bare] .jsc-x{right:auto;left:calc(50% + var(--jsc-w) * .5 - 26px);top:calc(50% - var(--jsc-h) * .5 - 22px);background:#2c2a6b;color:#fff;transition:opacity .2s}' +
   // The zoomed card.
   '.jsc-x{position:absolute;right:clamp(10px,1.6cqi,20px);top:clamp(10px,1.6cqi,20px);z-index:3}' +
   '.jsc-zoom{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(20,22,40,.55);backdrop-filter:blur(4px);animation:jsc-fade .2s ease-out}' +
-  '.jsc-zcard{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:#f6f1e6;color:#272a3f;border-radius:6px;padding:clamp(20px,3cqi,32px);' +
+  '.jsc-zcard{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;background:#f6f1e6;color:#272a3f;border-radius:6px;padding:clamp(20px,3cqi,32px);' +
   'box-shadow:0 1.2em 3em rgba(8,8,20,.5);transform:rotate(-1deg);animation:jsc-pop .32s cubic-bezier(.2,.9,.25,1.15);user-select:text;-webkit-user-select:text}' +
   ".jsc-zcard::before{content:'';position:absolute;left:50%;top:-10px;width:34%;height:22px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,209,102,.75)}" +
-  `.jsc-zcard h3{margin:0 2em .2em 0;font-family:${HAND};font-weight:700;font-size:clamp(28px,4cqi,40px);line-height:1.05;color:#2c2a6b}` +
-  ".jsc-zcard p{margin:.5em 0 0;font:500 clamp(15px,1.7cqi,17px)/1.5 'Plus Jakarta Sans Variable','Plus Jakarta Sans',system-ui,sans-serif;color:#33374f}" +
+  `.jsc-zcard h3{margin:0 2em .2em 0;font-family:${HAND};font-weight:700;font-size:clamp(28px,3cqi,46px);line-height:1.05;color:#2c2a6b}` +
+  ".jsc-zcard p{margin:.5em 0 0;font:500 clamp(15px,1.35cqi,19px)/1.5 'Plus Jakarta Sans Variable','Plus Jakarta Sans',system-ui,sans-serif;color:#33374f}" +
   '.jsc-zimgs{display:flex;gap:10px;margin-top:.8em;justify-content:center}' +
   '.jsc-zimgs img{display:block;min-width:0;flex:1 1 0;max-width:100%;max-height:calc(var(--jsc-h) * .62);object-fit:contain;background:#fff;box-shadow:0 .3em .9em rgba(18,16,30,.2)}' +
   '.jsc-zacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:1em}' +
@@ -325,6 +333,7 @@ export default function JournalSpreadCarousel({
   onClose,
   onPlay,
   closeRef,
+  bare = false,
 }: JournalSpreadCarouselProps) {
   const n = spreads.length
   const start = clamp(Math.round(initialIndex), 0, Math.max(0, n - 1))
@@ -364,6 +373,8 @@ export default function JournalSpreadCarousel({
   const onIndexRef = React.useRef(onIndexChange)
   onIndexRef.current = onIndexChange
   const [zoom, setZoom] = React.useState(null as JournalZoom | null)
+  const bareRef = React.useRef(bare)
+  const closeBtn = React.useRef(null as HTMLButtonElement | null)
   const sceneRef = React.useRef(null as HTMLDivElement | null)
   const coverRef = React.useRef(null as HTMLDivElement | null)
   // How open the book is: 0 shut under its cover, 1 open on the current spread.
@@ -393,6 +404,11 @@ export default function JournalSpreadCarousel({
         'rotateY(' + (-(OPEN + (180 - 2 * OPEN) * o)).toFixed(2) + 'deg) translateZ(1.5px)'
     }
     const stacks = clamp((open.current - 0.55) / 0.45, 0, 1)
+    const x = closeBtn.current
+    if (x) {
+      x.style.opacity = String(stacks)
+      x.style.visibility = stacks > 0 ? 'visible' : 'hidden'
+    }
     const leftShown = clamp((open.current - 0.42) / 0.2, 0, 1)
     for (let i = 0; i < items.current.length; i++) {
       const el = items.current[i]
@@ -514,10 +530,13 @@ export default function JournalSpreadCarousel({
     if (!stage || !root) return
     const ro = new ResizeObserver(([entry]) => {
       const { width: sw, height: sh } = entry.contentRect
-      const w = spreadWidth(sw, sh)
+      const w = spreadWidth(sw, sh, bareRef.current)
       width.current = w
       root.style.setProperty('--jsc-w', w + 'px')
-      root.style.setProperty('--jsc-h', Math.round(w / spreadAspect(sw, sh)) + 'px')
+      root.style.setProperty(
+        '--jsc-h',
+        Math.round(w / spreadAspect(sw, sh, bareRef.current)) + 'px',
+      )
       paint()
     })
     ro.observe(stage)
@@ -662,6 +681,7 @@ export default function JournalSpreadCarousel({
     <div
       ref={rootRef}
       className={'jsc-root' + (className ? ' ' + className : '')}
+      data-bare={bare ? '' : undefined}
       style={{ height }}
       tabIndex={0}
       role="region"
@@ -671,14 +691,22 @@ export default function JournalSpreadCarousel({
     >
       <style>{CSS}</style>
       {onClose ? (
-        <button type="button" className="jsc-btn jsc-x" aria-label="Close" onClick={shut}>
+        <button
+          ref={closeBtn}
+          type="button"
+          className="jsc-btn jsc-x"
+          aria-label="Close"
+          onClick={shut}
+        >
           <X />
         </button>
       ) : null}
-      <div className="jsc-head">
-        <h2 className="jsc-title">{title}</h2>
-        <div className="jsc-meta">{pagesLabel}</div>
-      </div>
+      {bare ? null : (
+        <div className="jsc-head">
+          <h2 className="jsc-title">{title}</h2>
+          <div className="jsc-meta">{pagesLabel}</div>
+        </div>
+      )}
 
       <div
         ref={stageRef}
@@ -734,33 +762,35 @@ export default function JournalSpreadCarousel({
         </div>
       </div>
 
-      <div className="jsc-bar">
-        <button
-          type="button"
-          className="jsc-btn"
-          aria-label="Previous page"
-          disabled={index === 0}
-          onClick={() => {
-            stop()
-            go(target.current - 1)
-          }}
-        >
-          <ArrowLeft />
-        </button>
-        {extras}
-        <button
-          type="button"
-          className="jsc-btn"
-          aria-label="Next page"
-          disabled={index === n - 1}
-          onClick={() => {
-            stop()
-            go(target.current + 1)
-          }}
-        >
-          <ArrowRight />
-        </button>
-      </div>
+      {bare ? null : (
+        <div className="jsc-bar">
+          <button
+            type="button"
+            className="jsc-btn"
+            aria-label="Previous page"
+            disabled={index === 0}
+            onClick={() => {
+              stop()
+              go(target.current - 1)
+            }}
+          >
+            <ArrowLeft />
+          </button>
+          {extras}
+          <button
+            type="button"
+            className="jsc-btn"
+            aria-label="Next page"
+            disabled={index === n - 1}
+            onClick={() => {
+              stop()
+              go(target.current + 1)
+            }}
+          >
+            <ArrowRight />
+          </button>
+        </div>
+      )}
 
       {zoom ? (
         <div

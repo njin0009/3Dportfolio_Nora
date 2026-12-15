@@ -1867,3 +1867,22 @@ dialog.journal .book {
     --book-h: clamp(420px, 74svh, 640px);
   }
 }
+
+/* Round 6b: the book is the whole page. No frame, no bar; it fills the screen. */
+dialog.journal {
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  --book-h: 100svh;
+}
+dialog.journal .book {
+  box-shadow: none;
+}
+@media (max-width: 730px) {
+  dialog.journal {
+    --book-h: 100svh;
+  }
+}
