@@ -1704,3 +1704,123 @@ dialog.map {
     animation: none;
   }
 }
+
+/* Résumé PDF: on every sub page and as the Résumé view's main action. */
+.sheetbar .get-cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 40px;
+  background: #ffdb49;
+  color: #241c00;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.sheetbar .get-cv:hover {
+  background: #ffe783;
+}
+.sheetbar .get-cv svg {
+  width: 16px;
+}
+.resume .download-cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 4px 0 18px;
+  text-decoration: none;
+}
+
+/* Projects as a shelf of discs. */
+dialog.projects {
+  width: min(1040px, 96vw);
+}
+.discs > .minor {
+  margin-bottom: 12px;
+}
+.discs .dcc-root {
+  border-radius: 24px;
+}
+.dcc-links {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--dcc-pad) * 1.05);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(560px, 62%);
+}
+.dcc-out {
+  display: grid;
+  gap: 1px;
+  padding: 7px 14px 8px;
+  border-radius: 16px;
+  background: #ffffff14;
+  border: 1px solid #ffffff30;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, transform 0.2s;
+}
+.dcc-out:hover {
+  background: #ffdb49;
+  color: #241c00;
+  transform: translateY(-2px);
+}
+.dcc-out b {
+  font-size: 13px;
+}
+.dcc-out small {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+.dcc-note {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  color: #c9d4ff !important;
+}
+.dcc-title {
+  font-weight: 750 !important;
+}
+.disc-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.disc-more .glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 40px;
+  color: #eef2ff;
+}
+.disc-more .primary {
+  margin: 0;
+}
+.discs .star {
+  margin-top: 16px;
+}
+@container (max-width: 720px) {
+  .dcc-links {
+    width: calc(100% - var(--dcc-pad) * 2);
+    bottom: calc(var(--dcc-pad) * 3.4);
+  }
+  .dcc-out {
+    padding: 5px 11px 6px;
+  }
+}
+.discs .dcc-hint {
+  display: none;
+}

@@ -19,18 +19,17 @@ type Chapter = {
 
 export const home = {
   name: 'Dongfeng Motor',
-  setting: 'Melbourne',
-  title: 'Nora Jin',
-  intro:
-    'Car software releases in China and Sweden, then AI products in Australia. Now looking for business analyst, product owner and analyst roles.',
+  setting: 'China',
+  title: 'First desk',
+  intro: 'Accounting intern, 2021. Every number had to reconcile.',
 }
 
 /** The About scene sits after the six chapters. */
 export const aboutIsle = {
   name: 'About',
   setting: 'Melbourne',
-  title: 'Hi, I’m Nora',
-  intro: 'Business analyst who builds. Tap a bubble to meet me.',
+  title: 'Nora Jin',
+  intro: 'Learn it all, not know it all.',
 }
 
 export const chapters: Chapter[] = [
@@ -38,8 +37,7 @@ export const chapters: Chapter[] = [
     name: 'Polestar',
     setting: 'ECARX',
     title: 'Ship or wait?',
-    intro:
-      'After automating Volvo dashboard tests in Python, I helped set release criteria for Polestar. Teams in China and Sweden disagreed. Where would you start?',
+    intro: 'China and Sweden disagreed on when to ship Polestar. Where would you start?',
     facts: {
       where: 'China · Gothenburg, Sweden',
       roles: [
@@ -95,8 +93,7 @@ export const chapters: Chapter[] = [
     name: 'Discovery',
     setting: 'Monash',
     title: 'Who to ask?',
-    intro:
-      'Around 60 people helped us test PathwayIQ over three iterations. To understand how teenagers choose a career, who would you interview first?',
+    intro: 'How do teenagers pick a career? Who would you ask first?',
     facts: {
       where: 'Melbourne, Australia',
       roles: [
@@ -152,8 +149,7 @@ export const chapters: Chapter[] = [
     name: 'PathwayIQ',
     setting: 'PathwayIQ',
     title: '238 careers',
-    intro:
-      'I built the PathwayIQ quiz and comparison tool for Victorian students. At sixteen, would you want one top match or a shortlist you could compare?',
+    intro: 'At sixteen, would you want one top match or a shortlist?',
     facts: {
       where: 'Melbourne, Australia',
       roles: [
@@ -208,8 +204,7 @@ export const chapters: Chapter[] = [
     name: 'Launch',
     setting: 'PathwayIQ',
     title: 'AI offline',
-    intro:
-      'I managed releases for our team of five. In production, the browser blocked our AI requests. Would you take the assistant offline or change how it connects?',
+    intro: 'Launch day: the browser blocked our AI. Pull it or reroute it?',
     facts: {
       where: 'Melbourne, Australia',
       roles: [
@@ -265,8 +260,7 @@ export const chapters: Chapter[] = [
     name: 'Symphony3',
     setting: 'Symphony3',
     title: 'All clear?',
-    intro:
-      'I found missing pages on three council sites after the crawler reported success. How would you decide whether the migration was ready?',
+    intro: 'The crawler said done. Pages were missing. Is it ready?',
     facts: {
       where: 'Melbourne, Australia',
       roles: [['Business Analyst', 'Symphony3', '2026']],

@@ -1,3 +1,6 @@
+/** A one-page PDF made from the site's own résumé content. */
+export const RESUME = './Nora-Jin-Resume.pdf'
+
 export const profile = {
   name: 'Nora Jin',
   chinese: '金诺',

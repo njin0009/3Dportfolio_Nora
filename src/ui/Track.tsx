@@ -17,9 +17,9 @@ const points: [number, number][] = [
   [690, 128],
 ]
 const bands: [string, number, number][] = [
-  ['China · Sweden', 0, 1],
-  ['Australia', 2, 5],
-  ['Now', 6, 6],
+  ['Hi', 0, 0],
+  ['China · Sweden', 1, 2],
+  ['Australia', 3, 6],
 ]
 
 /** Smooth Catmull-Rom curve through the stations, written as cubic Béziers. */
@@ -37,13 +37,15 @@ function curve(pts: [number, number][]) {
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-type Props = { level: number; visited: number[]; go: (index: number) => void }
+type Props = { level: number; visited: number[]; order: number[]; go: (index: number) => void }
 
 /**
  * The career map as a track: a probe travels the neon line one stop at a time,
  * the way the first portfolio did, and the card under it follows the probe.
  */
-export default function Track({ level, visited, go }: Props) {
+export default function Track({ level, visited, order, go }: Props) {
+  // Positions on the track run in viewing order; `order` maps each to its island.
+  const here = order.indexOf(level)
   const d = useMemo(() => curve(points), [])
   const line = useRef<SVGPathElement>(null)
   const trail = useRef<SVGPathElement>(null)
@@ -51,9 +53,9 @@ export default function Track({ level, visited, go }: Props) {
   const strip = useRef<HTMLDivElement>(null)
   const lengths = useRef<number[]>([])
   const pos = useRef(0)
-  const target = useRef(level)
+  const target = useRef(here)
   const moving = useRef(false)
-  const [at, setAt] = useState(level)
+  const [at, setAt] = useState(here)
 
   function place(length: number) {
     pos.current = length
@@ -78,7 +80,7 @@ export default function Track({ level, visited, go }: Props) {
       }
       return (lo + hi) / 2
     })
-    place(lengths.current[level])
+    place(lengths.current[here])
   }, [])
 
   /** Travel to the target one station at a time, pausing at each. */
@@ -124,7 +126,7 @@ export default function Track({ level, visited, go }: Props) {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') step(1)
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') step(-1)
-      else if (e.key === 'Enter' && e.target === document.querySelector('dialog')) go(at)
+      else if (e.key === 'Enter' && e.target === document.querySelector('dialog')) go(order[at])
       else return
       e.preventDefault()
     }
@@ -161,8 +163,10 @@ export default function Track({ level, visited, go }: Props) {
     }
   })
 
-  const stop = stops[at]
-  const shipped = sceneBubbles[at].filter((b) => b.url).length
+  const isle = order[at]
+  const stop = stops[isle]
+  const shipped = sceneBubbles[isle].filter((b) => b.url).length
+  const tag = (i: number) => (i === order[0] ? '' : number(i) + ' ')
   const seen = new Set(visited)
 
   return (
@@ -194,34 +198,37 @@ export default function Track({ level, visited, go }: Props) {
           ))}
           <path ref={line} d={d} className="rail" />
           <path ref={trail} d={d} className="lit" filter="url(#glow)" />
-          {points.map(([x, y], i) => (
-            <g
-              key={i}
-              className={
-                'station' +
-                (i === at ? ' on' : '') +
-                (seen.has(i) ? ' seen' : '') +
-                (i === level ? ' here' : '')
-              }
-              transform={`translate(${x} ${y})`}
-              role="button"
-              tabIndex={-1}
-              aria-label={`Travel to stop ${number(i)}, ${stops[i].name}`}
-              onClick={() => aim(i)}
-            >
-              <circle r="26" className="hit" />
-              <circle r="12" className="node" />
-              <text y={i % 2 ? -26 : 36} className="label">
-                {number(i)}
-                <tspan className="name"> {stops[i].name}</tspan>
-              </text>
-              {i === level && (
-                <text y={i % 2 ? 36 : -24} className="pin">
-                  You are here
+          {points.map(([x, y], p) => {
+            const i = order[p]
+            return (
+              <g
+                key={i}
+                className={
+                  'station' +
+                  (p === at ? ' on' : '') +
+                  (seen.has(i) ? ' seen' : '') +
+                  (i === level ? ' here' : '')
+                }
+                transform={`translate(${x} ${y})`}
+                role="button"
+                tabIndex={-1}
+                aria-label={`Travel to ${stops[i].name}`}
+                onClick={() => aim(p)}
+              >
+                <circle r="26" className="hit" />
+                <circle r="12" className="node" />
+                <text y={p % 2 ? -26 : 36} className="label">
+                  {tag(i)}
+                  <tspan className="name">{stops[i].name}</tspan>
                 </text>
-              )}
-            </g>
-          ))}
+                {i === level && (
+                  <text y={p % 2 ? 36 : -24} className="pin">
+                    You are here
+                  </text>
+                )}
+              </g>
+            )
+          })}
           <g ref={probe} className="probe" filter="url(#glow)">
             <circle r="17" className="halo" />
             <path d="M0,-9 L8,0 L0,9 L-8,0 Z" />
@@ -230,10 +237,11 @@ export default function Track({ level, visited, go }: Props) {
         <p className="hint">Scroll, swipe or use ← → to travel one stop at a time</p>
       </div>
       <div className="stop-card" key={at}>
-        <img src={'./images/stage-' + at + '.webp'} alt="" />
+        <img src={'./images/stage-' + isle + '.webp'} alt="" />
         <div>
           <p className="minor">
-            <StopIcon level={at} /> Stop {number(at)} · {stop.where}
+            <StopIcon level={isle} /> {isle === order[0] ? 'Cover' : 'Stop ' + number(isle)} ·{' '}
+            {stop.where}
           </p>
           <h3>{stop.name}</h3>
           <p className="lead">{stop.title}</p>
@@ -253,8 +261,8 @@ export default function Track({ level, visited, go }: Props) {
             >
               <ChevronLeft />
             </button>
-            <button className="primary" onClick={() => go(at)}>
-              {at === level ? 'Back to this stop' : 'Go to this stop'} <ArrowRight />
+            <button className="primary" onClick={() => go(isle)}>
+              {isle === level ? 'Back to this stop' : 'Go to this stop'} <ArrowRight />
             </button>
             <button
               className="round"

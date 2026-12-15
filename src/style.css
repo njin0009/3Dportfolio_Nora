@@ -1454,3 +1454,138 @@ nav button {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Cover: one line about me, in my own words. */
+.intro .motto {
+  font: 600 clamp(28px, 2.7vw, 48px) / 1.1 'Caveat Variable', cursive;
+  color: var(--accent);
+  margin: 0.2em 0 0.5em;
+}
+.tools .download {
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+/* Tap the character for tips about the page you're on. */
+.npc {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 24%;
+  height: 40%;
+  translate: -50% -50%;
+  z-index: 3;
+  border-radius: 40%;
+  background: none;
+  cursor: help;
+}
+.npc:focus-visible {
+  outline: 2px dashed var(--accent);
+}
+.npc .ping {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #1b1636;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+.npc .ping::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom: 0;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.speech {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  translate: -50% 0;
+  z-index: 4;
+  width: min(330px, 86%);
+  padding: 14px 16px 10px;
+  border-radius: 20px;
+  background: #fffdf4;
+  color: #1b1636;
+  box-shadow: 0 18px 40px #0008;
+  animation: pop 0.25s ease both;
+}
+.speech::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  translate: -50% 0;
+  border: 10px solid transparent;
+  border-top-color: #fffdf4;
+  border-bottom: 0;
+}
+.speech p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.speech div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.speech small {
+  margin-right: auto;
+  color: #6a6489;
+  font-size: 11.5px;
+}
+.speech button {
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #1b1636;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.speech .x {
+  padding: 5px;
+  background: #ece9f7;
+  color: #1b1636;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@media (max-width: 730px) {
+  .speech p {
+    font-size: 13.5px;
+  }
+  .tools .download {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .npc .ping,
+  .speech {
+    animation: none;
+  }
+}
+@media (max-aspect-ratio: 10/11), (max-width: 730px) and (orientation: portrait) {
+  .intro.cover .cv-btn {
+    display: none;
+  }
+}

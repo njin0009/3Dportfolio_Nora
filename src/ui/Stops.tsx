@@ -66,10 +66,10 @@ export const stops = [
   },
   {
     icon: Smile,
-    name: 'About',
-    work: 'Meet Nora',
+    name: 'Nora',
+    work: 'Say hi',
     where: 'Melbourne',
-    title: 'Profile, badges and side quests',
+    title: 'Start here',
     skill: 'About me',
     scene: 'Nora waves from her studio, next to a latte, a sleeping cat and a game controller.',
   },

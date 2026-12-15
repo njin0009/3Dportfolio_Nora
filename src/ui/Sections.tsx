@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
+  Download,
   BadgeCheck,
   Hourglass,
   Mail,
@@ -18,7 +19,7 @@ import {
   interests,
   skillGroups,
 } from '../content/about'
-import { profile, projects } from '../content/portfolio'
+import { profile, projects, RESUME } from '../content/portfolio'
 import type { Panel } from './Panels'
 
 type Nav = { open: (view: Panel) => void; go: (index: number) => void }
@@ -187,10 +188,10 @@ export function Resume({ go }: Pick<Nav, 'go'>) {
     <div className="resume">
       <p className="minor">Résumé view · Everything on one page</p>
       <h2>{profile.name}</h2>
-      <p className="lead">
-        Business analyst who builds. I’ve tested Volvo infotainment, helped Polestar teams agree
-        when to ship, and built AI tools for students and councils.
-      </p>
+      <p className="lead">Business analyst who builds. Learn it all, not know it all.</p>
+      <a className="primary download-cv" href={RESUME} download>
+        <Download size={18} /> Download résumé (PDF)
+      </a>
       <nav className="jump" aria-label="Résumé sections">
         {jumps.map(([id, label]) => (
           <a

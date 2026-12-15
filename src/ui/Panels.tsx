@@ -5,18 +5,20 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
   Github,
   Linkedin,
   Mail,
   MapPin,
   X,
 } from 'lucide-react'
-import { profile, type Story } from '../content/portfolio'
+import { profile, RESUME, type Story } from '../content/portfolio'
 import { chapters, islands } from '../content/journey'
 import { sceneBubbles } from '../content/products'
 import Passport from './Passport'
 import { stops } from './Stops'
-import Lab, { OutputRow, StarGrid } from './Lab'
+import { OutputRow, StarGrid } from './ProjectParts'
+import Discs from './Discs'
 import Track from './Track'
 import { Certificates, Interests, Plan, Resume } from './Sections'
 
@@ -34,11 +36,13 @@ type Props = {
   panel: Panel
   level: number
   visited: number[]
+  order: number[]
   close: () => void
   open: (view: Panel) => void
   go: (index: number) => void
 }
 export const number = (n: number) => String(n).padStart(2, '0')
+export { RESUME } from '../content/portfolio'
 const art = (img: string) => './images/' + img
 
 const playerStats: [string, string][] = [
@@ -57,7 +61,7 @@ function PlayerCard() {
     <>
       <p className="minor">Player profile</p>
       <h2>Hi, I’m Nora.</h2>
-      <p>I turn messy problems into decisions people can stand behind.</p>
+      <p>Learn it all, not know it all.</p>
       <dl className="player">
         {playerStats.map(([label, value]) => (
           <div key={label}>
@@ -159,7 +163,7 @@ function Detail({ story }: { story: Story }) {
     </>
   )
 }
-export default function Panels({ panel, level, visited, close, open, go }: Props) {
+export default function Panels({ panel, level, visited, order, close, open, go }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = dialog.current!
@@ -188,6 +192,9 @@ export default function Panels({ panel, level, visited, close, open, go }: Props
           <button className="back" onClick={close}>
             <ArrowLeft size={17} /> Back
           </button>
+          <a className="get-cv" href={RESUME} download>
+            <Download size={16} /> Résumé PDF
+          </a>
           <button className="close" onClick={close} aria-label="Close">
             <X size={22} />
           </button>
@@ -205,8 +212,8 @@ export default function Panels({ panel, level, visited, close, open, go }: Props
             </button>
           </>
         )}
-        {panel === 'map' && <Track level={level} visited={visited} go={go} />}
-        {panel === 'projects' && <Lab go={go} />}
+        {panel === 'map' && <Track level={level} visited={visited} order={order} go={go} />}
+        {panel === 'projects' && <Discs go={go} />}
         {panel === 'story' && chapters[level - 1] && (
           <>
             <Detail story={chapters[level - 1].story} />
