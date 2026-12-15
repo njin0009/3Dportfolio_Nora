@@ -1450,3 +1450,7 @@ nav button {
     display: none;
   }
 }
+.progress .seen:not(.current) {
+  border-color: var(--accent);
+  color: var(--accent);
+}

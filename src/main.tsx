@@ -33,6 +33,7 @@ import './style.css'
 import './panels.css'
 
 const total = islands.length
+let wheelLock = 0
 /** The About scene is the last stop on the track; the chapters come before it. */
 const ABOUT = total - 1
 const sections: [Panel | 'about-scene', string][] = [
@@ -47,6 +48,7 @@ function App() {
   const [audio, setAudio] = useState(false),
     [menu, setMenu] = useState(false)
   const [choice, setChoice] = useState<number | null>(null)
+  const [visited, setVisited] = useState<number[]>([0])
   const home = level === 0,
     about = level === ABOUT,
     chapter = home || about ? null : chapters[level - 1],
@@ -66,6 +68,7 @@ function App() {
     setPanel(null)
     const next = (index + total) % total
     setLevel(next)
+    setVisited((v) => (v.includes(next) ? v : [...v, next]))
     setChoice(null)
     scoreChapter(next)
   }
@@ -78,9 +81,21 @@ function App() {
       if (e.key.toLowerCase() === 'm') open('map')
       if (e.key.toLowerCase() === 'r') open('resume')
     }
+    // Scrolling over the island travels one stop, like the track does.
+    const wheel = (e: WheelEvent) => {
+      if (panel || menu || !(e.target instanceof Element) || !e.target.closest('.island')) return
+      const now = performance.now()
+      if (now < wheelLock || Math.abs(e.deltaY) < 18) return
+      wheelLock = now + 800
+      go(level + (e.deltaY > 0 ? 1 : -1))
+    }
     window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [level, panel])
+    window.addEventListener('wheel', wheel, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('wheel', wheel)
+    }
+  }, [level, panel, menu])
   return (
     <main className={'level' + level}>
       <Cosmos level={level} />
@@ -299,7 +314,7 @@ function App() {
               <button
                 title={stops[i].name + ' · ' + stops[i].work}
                 aria-label={'Go to ' + isle.name}
-                className={i === level ? 'current' : ''}
+                className={(i === level ? 'current' : '') + (visited.includes(i) ? ' seen' : '')}
                 aria-current={i === level ? 'step' : undefined}
                 onClick={() => go(i)}
               >
@@ -318,7 +333,14 @@ function App() {
         </div>
       </footer>
       {panel && (
-        <Panels panel={panel} level={level} open={open} go={go} close={() => setPanel(null)} />
+        <Panels
+          panel={panel}
+          level={level}
+          visited={visited}
+          open={open}
+          go={go}
+          close={() => setPanel(null)}
+        />
       )}
     </main>
   )

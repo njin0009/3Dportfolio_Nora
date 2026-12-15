@@ -17,6 +17,7 @@ import { sceneBubbles } from '../content/products'
 import Passport from './Passport'
 import { stops } from './Stops'
 import Lab, { OutputRow, StarGrid } from './Lab'
+import Track from './Track'
 import { Certificates, Interests, Plan, Resume } from './Sections'
 
 export type Panel =
@@ -32,6 +33,7 @@ export type Panel =
 type Props = {
   panel: Panel
   level: number
+  visited: number[]
   close: () => void
   open: (view: Panel) => void
   go: (index: number) => void
@@ -157,7 +159,7 @@ function Detail({ story }: { story: Story }) {
     </>
   )
 }
-export default function Panels({ panel, level, close, open, go }: Props) {
+export default function Panels({ panel, level, visited, close, open, go }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = dialog.current!
@@ -203,23 +205,7 @@ export default function Panels({ panel, level, close, open, go }: Props) {
             </button>
           </>
         )}
-        {panel === 'map' && (
-          <>
-            <p className="minor">Career map · China → Sweden → Australia</p>
-            <h2>Pick a stop</h2>
-            <div className="tiles">
-              {islands.map(({ name }, i) => (
-                <button key={name} className={level === i ? 'here' : ''} onClick={() => go(i)}>
-                  <img src={'./images/stage-' + i + '.webp'} alt="" />
-                  <span>
-                    {number(i)} · {stops[i].name} · {stops[i].where}
-                  </span>
-                  <b>{stops[i].title}</b>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {panel === 'map' && <Track level={level} visited={visited} go={go} />}
         {panel === 'projects' && <Lab go={go} />}
         {panel === 'story' && chapters[level - 1] && (
           <>
