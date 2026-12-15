@@ -7,9 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  Award,
   Hand,
-  Map,
   Menu,
+  Rocket,
+  Smile,
   Play,
   Volume2,
   VolumeX,
@@ -22,6 +24,9 @@ import { islands, chapters } from './content/journey'
 import Island from './ui/Island'
 import { stops, StopIcon } from './ui/Stops'
 import Cosmos from './ui/Cosmos'
+import Passport from './ui/Passport'
+import Tokens from './ui/Tokens'
+import { productAt } from './content/products'
 import Panels, { number, type Panel } from './ui/Panels'
 import { chime, sound, scoreChapter, soften } from './sound'
 import './style.css'
@@ -32,17 +37,23 @@ const sections: [Panel, string][] = [
   ['map', 'Journey'],
   ['projects', 'Projects'],
   ['about', 'About'],
-  ['certificates', 'Certificates'],
-  ['interests', 'Interests'],
-  ['plan', 'Career plan'],
+  ['certificates', 'Badges'],
+  ['plan', 'Future'],
   ['resume', 'Résumé'],
+]
+/** Stops after the six chapters: what I hold, who I am, and the chapter still to write. */
+const extras: [Panel, string, typeof Award][] = [
+  ['certificates', 'Badges unlocked', Award],
+  ['about', 'About me and side quests', Smile],
+  ['plan', 'Chapter 06 · loading', Rocket],
 ]
 function App() {
   const [level, setLevel] = useState(0),
     [panel, setPanel] = useState<Panel | null>(null)
   const [audio, setAudio] = useState(false),
     [menu, setMenu] = useState(false)
-  const [choice, setChoice] = useState<number | null>(null)
+  const [choice, setChoice] = useState<number | null>(null),
+    [product, setProduct] = useState<string | null>(null)
   const chapter = chapters[level - 1]
   const home = level === 0,
     here = islands[level]
@@ -51,6 +62,10 @@ function App() {
     setMenu(false)
     setPanel(view)
     chime()
+  }
+  function show(id: string) {
+    setProduct(id)
+    open('product')
   }
   function go(index: number) {
     setMenu(false)
@@ -135,9 +150,12 @@ function App() {
         {home ? (
           <div className="hello">Hi, I’m</div>
         ) : (
-          <div className="eyebrow">
-            {here.setting} <span /> {choice === null ? stops[level].skill : 'My approach'}
-          </div>
+          <>
+            <div className="eyebrow">
+              Chapter {number(level)} <span /> {stops[level].skill}
+            </div>
+            <Passport where={chapter.facts.where} roles={chapter.facts.roles} />
+          </>
         )}
         <h1>
           {here.title}
@@ -152,38 +170,39 @@ function App() {
             Business analyst who builds <span aria-hidden="true">✦</span> Melbourne
           </div>
         )}
-        {!home && choice === null && (
-          <dl className="factline">
-            <div>
-              <dt>Role</dt>
-              <dd>{chapter.facts.role}</dd>
-            </div>
-            <div>
-              <dt>When</dt>
-              <dd>{chapter.facts.when}</dd>
-            </div>
-            <div>
-              <dt>Result</dt>
-              <dd>{chapter.facts.result}</dd>
-            </div>
-          </dl>
-        )}
         <p key={choice} className={choice === null ? '' : 'answer'}>
           {choice === null ? here.intro : chapter.choices[choice][1]}
         </p>
+        {home && (
+          <ul className="stats" aria-label="At a glance">
+            <li>
+              <b>3 yrs</b> experience
+            </li>
+            <li>
+              <b>3</b> countries
+            </li>
+            <li>
+              <b>3</b> languages
+            </li>
+            <li>
+              <b>2</b> certificates
+            </li>
+          </ul>
+        )}
+        {!home && choice !== null && (
+          <p className="result">
+            <b>Result</b> {chapter.facts.result}
+          </p>
+        )}
         {home ? (
           <div className="actions">
             <button className="primary" onClick={() => go(1)}>
               <Play strokeWidth={2.5} size={18} fill="currentColor" />
-              Start journey
-            </button>
-            <button className="glass" onClick={() => open('map')}>
-              <Map size={20} />
-              Career map
+              Start the journey
             </button>
             <button className="glass" onClick={() => open('resume')}>
               <FileText size={19} />
-              Résumé view
+              Skip to résumé
             </button>
           </div>
         ) : choice === null ? (
@@ -209,9 +228,9 @@ function App() {
             </button>
             <button
               className="glass"
-              onClick={() => (level === total - 1 ? open('contact') : go(level + 1))}
+              onClick={() => (level === total - 1 ? open('plan') : go(level + 1))}
             >
-              {level === total - 1 ? 'Get in touch' : 'Next chapter'}
+              {level === total - 1 ? 'Chapter 06: loading' : 'Next chapter'}
               <ArrowRight size={17} />
             </button>
             <button
@@ -225,9 +244,12 @@ function App() {
           </div>
         )}
       </section>
-      <Island level={level} answered={choice !== null} />
+      <Island level={level} answered={choice !== null}>
+        <Tokens level={level} open={show} />
+      </Island>
       <div className="guide">
-        <Hand size={17} /> Drag to rotate
+        <Hand size={17} />{' '}
+        {productAt(level).length ? 'Tap the floating logo to see what I shipped' : 'Drag to rotate'}
       </div>
       <footer>
         <div className="stepper">
@@ -240,9 +262,9 @@ function App() {
             </i>
             <b>
               <span>
-                {number(level)} · {stops[level].name}
+                {number(level)} · {stops[level].name} · {stops[level].where}
               </span>
-              {stops[level].work}
+              {stops[level].title}
             </b>
           </button>
           <button onClick={() => go(level + 1)} aria-label="Next chapter" className="round">
@@ -262,10 +284,31 @@ function App() {
               <StopIcon level={i} />
             </button>
           ))}
+          <i className="gap" aria-hidden="true" />
+          {extras.map(([view, label, Icon]) => (
+            <button
+              key={view}
+              title={label}
+              aria-label={label}
+              className={
+                'extra' + (panel === view ? ' current' : '') + (view === 'plan' ? ' next' : '')
+              }
+              onClick={() => open(view)}
+            >
+              <Icon />
+            </button>
+          ))}
         </div>
       </footer>
       {panel && (
-        <Panels panel={panel} level={level} open={open} go={go} close={() => setPanel(null)} />
+        <Panels
+          panel={panel}
+          level={level}
+          product={product}
+          open={open}
+          go={go}
+          close={() => setPanel(null)}
+        />
       )}
     </main>
   )

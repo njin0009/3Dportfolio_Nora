@@ -1,13 +1,18 @@
 import { projects, type Story } from './portfolio'
+import { products } from './products'
 
 type Choice = [label: string, response: string]
+export type Post = [title: string, org: string, when: string]
+export type Star = { situation: string; task: string; action: string; result: string }
 type Chapter = {
   name: string
   setting: string
   title: string
   intro: string
-  /** Shown before the decision: who I was, when, and what came of it. */
-  facts: { role: string; when: string; result: string }
+  /** Always visible: where I was, my exact title, when, and what came of it. */
+  facts: { where: string; roles: Post[]; result: string }
+  /** Situation, task, action, result, built only from the story below. */
+  star: Star
   choices: [Choice, Choice]
   story: Story
   bridge: string
@@ -18,7 +23,7 @@ export const home = {
   setting: 'Melbourne',
   title: 'Nora Jin',
   intro:
-    'I helped teams in China and Sweden decide when to ship a car update. Then I built a tool for comparing 238 careers. My eye for detail started here, checking accounts at Dongfeng.',
+    'Three years turning messy evidence into clear decisions: car software releases across China and Sweden, then AI products in Australia. Now looking for business analyst, product owner and analyst roles.',
 }
 
 export const chapters: Chapter[] = [
@@ -29,9 +34,21 @@ export const chapters: Chapter[] = [
     intro:
       'After automating Volvo dashboard tests in Python, I helped set release criteria for Polestar. Teams in China and Sweden disagreed. Where would you start?',
     facts: {
-      role: 'Senior Product Development Engineer · ECARX',
-      when: 'Jun 2023 – Apr 2024',
+      where: 'China · Gothenburg, Sweden',
+      roles: [
+        ['Software Engineer', 'iSoftStone', 'Apr 2022 – Jun 2023'],
+        ['Senior Product Development Engineer, Testing Center', 'ECARX', 'Jun 2023 – Apr 2024'],
+      ],
       result: 'Teams in China and Sweden agreed go/no-go criteria',
+    },
+    star: {
+      situation:
+        'Engineers in China and the customer team in Sweden disagreed on when to ship Polestar P417 updates.',
+      task: 'Help both sides agree what should block a release before each review.',
+      action:
+        'I set go/no-go criteria with both teams, assessed the impact of each change, and wrote a technical report plus an executive summary.',
+      result:
+        'Engineers knew what to retest, executives saw the risk, and both made the call together.',
     },
     choices: [
       [
@@ -74,9 +91,21 @@ export const chapters: Chapter[] = [
     intro:
       'Around 60 people helped us test PathwayIQ over three iterations. To understand how teenagers choose a career, who would you interview first?',
     facts: {
-      role: 'Product research · Monash',
-      when: '2025 – 26',
+      where: 'Melbourne, Australia',
+      roles: [
+        ['Product Marketing Manager Intern', 'HelloRide', 'Nov – Dec 2025'],
+        ['Capstone product research', 'Monash University', '2025 – 26'],
+      ],
       result: 'Around 60 students, teachers and advisers heard',
+    },
+    star: {
+      situation:
+        'Students in Years 10–12 choose between TAFE, an apprenticeship and university, with the facts scattered across government datasets.',
+      task: 'Find out who we were really building for before designing a single screen.',
+      action:
+        'We ran interviews, surveys and usability tests with students, teachers and careers advisers across three iterations.',
+      result:
+        'Around 60 people took part, and one task kept coming back: weighing two careers side by side.',
     },
     choices: [
       [
@@ -119,10 +148,13 @@ export const chapters: Chapter[] = [
     intro:
       'I built the PathwayIQ quiz and comparison tool for Victorian students. At sixteen, would you want one top match or a shortlist you could compare?',
     facts: {
-      role: 'Full-stack developer & delivery lead',
-      when: 'Apr – Jul 2026',
+      where: 'Melbourne, Australia',
+      roles: [
+        ['Full-stack Developer & Delivery Lead', 'PathwayIQ · Monash University', 'Apr – Jul 2026'],
+      ],
       result: '238 careers students can compare side by side',
     },
+    star: products[0].star,
     choices: [
       [
         'One match',
@@ -164,10 +196,13 @@ export const chapters: Chapter[] = [
     intro:
       'I managed releases for our team of five. In production, the browser blocked our AI requests. Would you take the assistant offline or change how it connects?',
     facts: {
-      role: 'Release lead · team of five',
-      when: '2026',
+      where: 'Melbourne, Australia',
+      roles: [
+        ['Full-stack Developer & Delivery Lead', 'PathwayIQ · Monash University', 'Apr – Jul 2026'],
+      ],
       result: 'Assistant restored and launched at the Monash Expo',
     },
+    star: products[1].star,
     choices: [
       [
         'Pause the feature',
@@ -211,10 +246,11 @@ export const chapters: Chapter[] = [
     intro:
       'I found missing pages on three council sites after the crawler reported success. How would you decide whether the migration was ready?',
     facts: {
-      role: 'Business analyst · Symphony3',
-      when: '2026',
+      where: 'Melbourne, Australia',
+      roles: [['Business Analyst', 'Symphony3', '2026']],
       result: 'Unresolved pages flagged for human review',
     },
+    star: products[2].star,
     choices: [
       [
         'Retry the crawl',

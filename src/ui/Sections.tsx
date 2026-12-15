@@ -18,9 +18,9 @@ export function Certificates() {
   return (
     <>
       <p className="minor">
-        <Award size={17} /> Skills &amp; certificates
+        <Award size={17} /> Badges unlocked · 2 / 5
       </p>
-      <h2>Badges I’ve earned</h2>
+      <h2>Certified, and still levelling up</h2>
       <p>Two certificates earned, three in progress. The skills below come from real projects.</p>
       <div className="cert-grid">
         {earned.map((c) => (
@@ -66,8 +66,8 @@ function SkillList() {
 export function Interests() {
   return (
     <>
-      <p className="minor">Off the clock</p>
-      <h2>What I do for fun</h2>
+      <p className="minor">Side quests</p>
+      <h2>Off the clock</h2>
       <p>Most of these end up feeding back into my work, especially the agents and the games.</p>
       <div className="interest-grid">
         {interests.map(({ name, detail, icon: Icon }) => (
@@ -87,9 +87,15 @@ export function Interests() {
 export function Plan({ open }: Pick<Nav, 'open'>) {
   return (
     <>
-      <p className="minor">Next destination</p>
-      <h2>Where I’m heading</h2>
-      <p>I’m looking for business analyst, product and analyst roles in Melbourne.</p>
+      <p className="minor">Chapter 06 · loading</p>
+      <h2>To be continued, maybe with your team.</h2>
+      <div className="loading" role="img" aria-label="Next chapter loading">
+        <span />
+      </div>
+      <p>
+        I’m looking for business analyst, product owner and analyst roles in Melbourne. Here’s the
+        route I’m on.
+      </p>
       <ol className="plan">
         {careerPlan.map((step) => (
           <li key={step.when}>
@@ -99,8 +105,16 @@ export function Plan({ open }: Pick<Nav, 'open'>) {
           </li>
         ))}
       </ol>
+      <div className="badges-mini">
+        {certificates.map((c) => (
+          <span key={c.name} className={c.status === 'earned' ? 'earned' : ''}>
+            {c.status === 'earned' ? <BadgeCheck size={15} /> : <Hourglass size={15} />}
+            {c.name.match(/\(([^)]+)\)/)?.[1] ?? c.name.replace(/^(Microsoft|AWS Certified) /, '')}
+          </span>
+        ))}
+      </div>
       <button className="primary" onClick={() => open('contact')}>
-        Talk to me about a role <ArrowRight />
+        Write chapter 06 with me <ArrowRight />
       </button>
     </>
   )

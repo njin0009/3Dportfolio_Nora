@@ -182,8 +182,8 @@ export const education = [
     place: 'Melbourne',
   },
   {
-    school: 'Undergraduate studies',
-    degree: 'Economics and finance',
+    school: 'Changchun Normal University',
+    degree: 'Bachelor of Economics and Finance',
     place: 'China',
   },
 ]

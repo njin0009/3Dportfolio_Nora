@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { stops } from './Stops'
 import type { setup } from '../scene/world'
 
-export default function Island({ level, answered }: { level: number; answered: boolean }) {
+export default function Island({
+  level,
+  answered,
+  children,
+}: {
+  level: number
+  answered: boolean
+  children?: ReactNode
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const world = useRef<ReturnType<typeof setup> | null>(null)
   const latest = useRef({ level, answered })
@@ -53,6 +61,7 @@ export default function Island({ level, answered }: { level: number; answered: b
         />
       ))}
       <canvas ref={canvas} aria-label={stops[level].scene + ' Drag horizontally to rotate.'} />
+      {children}
     </div>
   )
 }
