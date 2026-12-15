@@ -1824,3 +1824,24 @@ dialog.projects {
 .discs .dcc-hint {
   display: none;
 }
+
+/* Nora's journal: profile, side quests, badges, chapters, future and contact. */
+dialog.journal {
+  width: min(1040px, 96vw);
+  --book-h: clamp(380px, 64svh, 640px);
+}
+.journal .book {
+  margin-top: 4px;
+}
+.journal-page {
+  margin-top: 22px;
+  animation: card-rise 0.35s ease-out;
+}
+.journal .jsc-btn {
+  text-decoration: none;
+}
+@media (max-width: 730px) {
+  dialog.journal {
+    --book-h: clamp(420px, 66svh, 600px);
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Play } from 'lucide-react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,7 +14,9 @@ import {
   X,
 } from 'lucide-react'
 import { profile, RESUME, type Story } from '../content/portfolio'
-import { chapters, islands } from '../content/journey'
+import { chapters, home } from '../content/journey'
+import { journalPanels, spreadFor, spreads } from '../content/journal'
+import Journal from './Journal'
 import { sceneBubbles } from '../content/products'
 import Passport from './Passport'
 import { stops } from './Stops'
@@ -21,6 +24,86 @@ import { OutputRow, StarGrid } from './ProjectParts'
 import Discs from './Discs'
 import Track from './Track'
 import { Certificates, Interests, Plan, Resume } from './Sections'
+
+/** Profile, side quests, badges, the chapters, the future and contact share one journal. */
+function JournalPanel({ panel, level, open, go }: Pick<Props, 'panel' | 'level' | 'open' | 'go'>) {
+  const [at, setAt] = useState(() => spreadFor(panel, level))
+  const [jump, setJump] = useState({ to: at })
+  useEffect(() => setJump({ to: spreadFor(panel, level) }), [panel, level])
+  const turn = (to: number) => setJump({ to })
+  const stop = at - 3
+  return (
+    <>
+      <Journal
+        className="book"
+        spreads={spreads}
+        title="Nora’s journal"
+        meta={spreads[at].label + ' · ' + (at + 1) + ' / ' + spreads.length}
+        height="var(--book-h)"
+        initialIndex={at}
+        jump={jump}
+        onIndexChange={setAt}
+        extras={
+          <>
+            <a
+              className="jsc-btn"
+              href={RESUME}
+              download
+              aria-label="Download résumé (PDF)"
+              title="Résumé PDF"
+            >
+              <Download />
+            </a>
+            <button
+              type="button"
+              className="jsc-btn"
+              aria-label="Say hi"
+              title="Say hi"
+              onClick={() => turn(10)}
+            >
+              <Mail />
+            </button>
+          </>
+        }
+      />
+      <div className="journal-page" key={at}>
+        {at === 0 && (
+          <>
+            <PlayerCard />
+            <button className="primary" onClick={() => turn(10)}>
+              Say hi <ArrowRight />
+            </button>
+          </>
+        )}
+        {at === 1 && <Interests />}
+        {at === 2 && <Certificates />}
+        {at === 3 && (
+          <>
+            <p className="minor">
+              Stop 00 · {home.name} · {home.setting}
+            </p>
+            <h2>{home.title}</h2>
+            <p className="lead">{home.intro}</p>
+            <button className="primary" onClick={() => go(0)}>
+              <Play size={18} /> Play this stop
+            </button>
+          </>
+        )}
+        {stop >= 1 && stop <= 5 && (
+          <>
+            <Detail story={chapters[stop - 1].story} />
+            <p className="bridge">{chapters[stop - 1].bridge}</p>
+            <button className="primary" onClick={() => go(stop)}>
+              <Play size={18} /> Play this chapter
+            </button>
+          </>
+        )}
+        {at === 9 && <Plan open={open} />}
+        {at === 10 && <Contact />}
+      </div>
+    </>
+  )
+}
 
 export type Panel =
   | 'contact'
@@ -178,7 +261,7 @@ export default function Panels({ panel, level, visited, order, close, open, go }
     <dialog
       ref={dialog}
       aria-label={panel}
-      className={panel}
+      className={panel + (journalPanels.includes(panel) ? ' journal' : '')}
       onCancel={(e) => {
         e.preventDefault()
         close()
@@ -199,34 +282,12 @@ export default function Panels({ panel, level, visited, order, close, open, go }
             <X size={22} />
           </button>
         </div>
-        {panel === 'contact' && <Contact />}
-        {panel === 'certificates' && <Certificates />}
-        {panel === 'interests' && <Interests />}
-        {panel === 'plan' && <Plan open={open} />}
-        {panel === 'resume' && <Resume go={go} />}
-        {panel === 'about' && (
-          <>
-            <PlayerCard />
-            <button className="primary" onClick={() => open('contact')}>
-              Say hi <ArrowRight />
-            </button>
-          </>
+        {journalPanels.includes(panel) && (
+          <JournalPanel panel={panel} level={level} open={open} go={go} />
         )}
+        {panel === 'resume' && <Resume go={go} />}
         {panel === 'map' && <Track level={level} visited={visited} order={order} go={go} />}
         {panel === 'projects' && <Discs go={go} />}
-        {panel === 'story' && chapters[level - 1] && (
-          <>
-            <Detail story={chapters[level - 1].story} />
-            <p className="bridge">{chapters[level - 1].bridge}</p>
-            <button
-              className="primary"
-              onClick={() => (level === 5 ? open('plan') : go(level + 1))}
-            >
-              {level === 5 ? 'Chapter 06: loading' : 'Next chapter'}
-              <ArrowRight />
-            </button>
-          </>
-        )}
       </div>
     </dialog>
   )
