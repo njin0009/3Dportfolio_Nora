@@ -5,7 +5,17 @@
  * off by default, and `jump` lets the page turn to a spread from outside.
  */
 import * as React from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Play, X } from 'lucide-react'
+
+/** The short card that opens when a note or photo is tapped. Keep it to a sentence or two. */
+export type JournalZoom = {
+  title?: string
+  text?: string
+  images?: string[]
+  links?: { href: string; label: string; download?: boolean }[]
+  /** Offer to play this stop of the journey. */
+  play?: number
+}
 
 /** A photo pinned to a spread. x / y / w are percentages of the whole spread. */
 export type JournalPrint = {
@@ -18,6 +28,10 @@ export type JournalPrint = {
   caption?: string
   /** A strip of washi tape across the top instead of a polaroid border. */
   tape?: boolean
+  /** Picture shape, as CSS aspect-ratio. Defaults to 4 / 5. */
+  aspect?: string
+  fit?: 'cover' | 'contain'
+  zoom?: JournalZoom
 }
 
 /** A handwritten note on a spread. x / y / w are percentages of the whole spread. */
@@ -32,6 +46,7 @@ export type JournalNote = {
   style?: 'card' | 'pen' | 'ink'
   /** Washi tape across the top of a card. */
   tape?: boolean
+  zoom?: JournalZoom
 }
 
 /** One open double page. The image runs across both pages and folds at the spine. */
@@ -62,6 +77,12 @@ export interface JournalSpreadCarouselProps {
   /** Extra controls between the previous and next buttons. */
   extras?: React.ReactNode
   className?: string
+  /** Shows a close button; the book shuts before this is called. */
+  onClose?: () => void
+  /** Called when a zoomed note's play button is pressed. */
+  onPlay?: (stop: number) => void
+  /** Filled with a function that shuts the book, then calls onClose. */
+  closeRef?: React.MutableRefObject<(() => void) | null>
 }
 
 // #region pose
@@ -190,7 +211,42 @@ const CSS =
   '.jsc-btn svg{width:18px;height:18px;flex:none}' +
   '.jsc-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}' +
   '.jsc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
-  '@media (prefers-reduced-motion:reduce){.jsc-btn{transition:none}}'
+  // Tap targets: a small plus on each note or photo of the open spread.
+  '.jsc-gutter,.jsc-shade{pointer-events:none}' +
+  '.jsc-item[data-cur] [data-z]{cursor:zoom-in;pointer-events:auto}' +
+  ".jsc-item[data-cur] [data-z]::after{content:'+';position:absolute;right:-.45em;top:-.45em;width:1.1em;height:1.1em;border-radius:50%;display:grid;place-items:center;" +
+  'font:700 calc(var(--jsc-w) * .024)/1 ui-rounded,system-ui,sans-serif;background:#2c2a6b;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:jsc-ping 2.4s ease-in-out infinite}' +
+  '.jsc-item[data-cur] .jsc-print[data-z]::after{font-size:calc(var(--jsc-w) * .024 * 1)}' +
+  '@keyframes jsc-ping{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}' +
+  '.jsc-item[data-cur] .jsc-note[data-style=card][data-z]:hover,.jsc-item[data-cur] .jsc-print[data-z]:hover{box-shadow:0 .5em 1.5em rgba(18,16,30,.4)}' +
+  '.jsc-note[data-style=card][data-z]{clip-path:none}' +
+  // The cover, shut over the first spread until the book opens.
+  '.jsc-cover{position:absolute;left:0;top:calc(var(--jsc-h) * -.5);width:calc(var(--jsc-w) * .5);height:var(--jsc-h);transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}' +
+  '.jsc-cover>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:0 calc(var(--jsc-w) * .03) calc(var(--jsc-w) * .03) 0}' +
+  '.jsc-cover-f{background:linear-gradient(135deg,#3b3f86 0%,#2c2f63 55%,#24264f 100%);box-shadow:inset 6px 0 10px rgba(0,0,0,.35),inset 0 0 0 calc(var(--jsc-w) * .012) rgba(255,255,255,.06);' +
+  'display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#f6f1e6;padding:0 14%}' +
+  `.jsc-cover-f b{font-family:${HAND};font-weight:700;font-size:calc(var(--jsc-w) * .075);line-height:1}` +
+  `.jsc-cover-f i{font-family:${HAND};font-style:normal;font-size:calc(var(--jsc-w) * .034);opacity:.8;margin-top:.5em}` +
+  '.jsc-cover-f::after{content:"";position:absolute;right:12%;top:0;bottom:0;width:calc(var(--jsc-w) * .022);background:#f3c24f;box-shadow:0 0 4px rgba(0,0,0,.3)}' +
+  '.jsc-cover-b{transform:rotateY(180deg);border-radius:calc(var(--jsc-w) * .03) 0 0 calc(var(--jsc-w) * .03) !important;background:#e9e1cf}' +
+  // The zoomed card.
+  '.jsc-x{position:absolute;right:clamp(10px,1.6cqi,20px);top:clamp(10px,1.6cqi,20px);z-index:3}' +
+  '.jsc-zoom{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(20,22,40,.55);backdrop-filter:blur(4px);animation:jsc-fade .2s ease-out}' +
+  '.jsc-zcard{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:#f6f1e6;color:#272a3f;border-radius:6px;padding:clamp(20px,3cqi,32px);' +
+  'box-shadow:0 1.2em 3em rgba(8,8,20,.5);transform:rotate(-1deg);animation:jsc-pop .32s cubic-bezier(.2,.9,.25,1.15);user-select:text;-webkit-user-select:text}' +
+  ".jsc-zcard::before{content:'';position:absolute;left:50%;top:-10px;width:34%;height:22px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,209,102,.75)}" +
+  `.jsc-zcard h3{margin:0 2em .2em 0;font-family:${HAND};font-weight:700;font-size:clamp(28px,4cqi,40px);line-height:1.05;color:#2c2a6b}` +
+  ".jsc-zcard p{margin:.5em 0 0;font:500 clamp(15px,1.7cqi,17px)/1.5 'Plus Jakarta Sans Variable','Plus Jakarta Sans',system-ui,sans-serif;color:#33374f}" +
+  '.jsc-zimgs{display:flex;gap:10px;margin-top:.8em;justify-content:center}' +
+  '.jsc-zimgs img{display:block;min-width:0;flex:1 1 0;max-width:100%;max-height:calc(var(--jsc-h) * .62);object-fit:contain;background:#fff;box-shadow:0 .3em .9em rgba(18,16,30,.2)}' +
+  '.jsc-zacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:1em}' +
+  ".jsc-zacts a,.jsc-zacts button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:40px;border:0;cursor:pointer;background:#2c2a6b;color:#fff;text-decoration:none;font:600 14px/1 'Plus Jakarta Sans Variable',system-ui,sans-serif}" +
+  '.jsc-zacts svg{width:16px;height:16px}' +
+  '.jsc-zx{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;background:#fff;color:#272a3f;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}' +
+  '.jsc-zx svg{width:16px;height:16px}' +
+  '@keyframes jsc-fade{from{opacity:0}}' +
+  '@keyframes jsc-pop{from{opacity:0;transform:scale(.6) rotate(-6deg)}}' +
+  '@media (prefers-reduced-motion:reduce){.jsc-btn{transition:none}.jsc-zoom,.jsc-zcard,[data-z]::after{animation:none}}'
 
 function Sheet({ spread }: { spread: JournalSpread }) {
   return (
@@ -210,6 +266,7 @@ function Sheet({ spread }: { spread: JournalSpread }) {
           key={k}
           className="jsc-print"
           data-tape={p.tape ? '' : undefined}
+          data-z={p.zoom ? 'p' + k : undefined}
           style={{
             left: p.x + '%',
             top: p.y + '%',
@@ -217,7 +274,18 @@ function Sheet({ spread }: { spread: JournalSpread }) {
             transform: 'rotate(' + (p.rotate ?? 0) + 'deg)',
           }}
         >
-          <img src={p.src} alt="" draggable={false} decoding="async" style={{ maxWidth: 'none' }} />
+          <img
+            src={p.src}
+            alt=""
+            draggable={false}
+            decoding="async"
+            style={{
+              maxWidth: 'none',
+              aspectRatio: p.aspect,
+              objectFit: p.fit,
+              background: p.fit === 'contain' ? '#fff' : undefined,
+            }}
+          />
           {p.caption ? <figcaption>{p.caption}</figcaption> : null}
         </figure>
       ))}
@@ -227,6 +295,7 @@ function Sheet({ spread }: { spread: JournalSpread }) {
           className="jsc-note"
           data-style={t.style ?? 'card'}
           data-tape={t.tape ? '' : undefined}
+          data-z={t.zoom ? 'n' + k : undefined}
           style={{
             left: t.x + '%',
             top: t.y + '%',
@@ -253,6 +322,9 @@ export default function JournalSpreadCarousel({
   onIndexChange,
   extras,
   className,
+  onClose,
+  onPlay,
+  closeRef,
 }: JournalSpreadCarouselProps) {
   const n = spreads.length
   const start = clamp(Math.round(initialIndex), 0, Math.max(0, n - 1))
@@ -291,10 +363,37 @@ export default function JournalSpreadCarousel({
   const reducedRef = React.useRef(false)
   const onIndexRef = React.useRef(onIndexChange)
   onIndexRef.current = onIndexChange
+  const [zoom, setZoom] = React.useState(null as JournalZoom | null)
+  const sceneRef = React.useRef(null as HTMLDivElement | null)
+  const coverRef = React.useRef(null as HTMLDivElement | null)
+  // How open the book is: 0 shut under its cover, 1 open on the current spread.
+  const open = React.useRef(0)
+  const openTween = React.useRef(
+    null as null | { from: number; to: number; t0: number; dur: number; done?: () => void },
+  )
 
   const paint = React.useCallback(() => {
     const w = width.current
     if (!w) return
+    const o = easeInOut(open.current)
+    const scene = sceneRef.current
+    if (scene)
+      scene.style.transform =
+        'translateX(' +
+        (-(1 - o) * w * 0.25).toFixed(2) +
+        'px) scale(' +
+        (0.9 + 0.1 * o).toFixed(3) +
+        ')'
+    const cover = coverRef.current
+    if (cover) {
+      const k = open.current
+      cover.style.visibility = k >= 1 ? 'hidden' : 'visible'
+      cover.style.opacity = String(k < 0.86 ? 1 : clamp((1 - k) / 0.14, 0, 1))
+      cover.style.transform =
+        'rotateY(' + (-(OPEN + (180 - 2 * OPEN) * o)).toFixed(2) + 'deg) translateZ(1.5px)'
+    }
+    const stacks = clamp((open.current - 0.55) / 0.45, 0, 1)
+    const leftShown = clamp((open.current - 0.42) / 0.2, 0, 1)
     for (let i = 0; i < items.current.length; i++) {
       const el = items.current[i]
       if (!el) continue
@@ -303,12 +402,14 @@ export default function JournalSpreadCarousel({
         el.style.visibility = 'hidden'
         continue
       }
-      el.style.visibility = 'visible'
-      el.style.opacity = String(q.opacity)
+      const centre = i === target.current
+      el.style.visibility = centre || stacks > 0 ? 'visible' : 'hidden'
+      el.style.opacity = String(q.opacity * (centre ? 1 : stacks))
       el.style.transform = 'translate3d(' + q.x.toFixed(2) + 'px,0,' + q.z.toFixed(2) + 'px)'
       const l = pages.current[i * 2]
       const r = pages.current[i * 2 + 1]
       if (l) {
+        l.style.opacity = centre ? String(leftShown) : ''
         l.style.transform = 'rotateY(' + q.left.toFixed(2) + 'deg)'
         l.style.setProperty('--jsc-s', q.shadeLeft.toFixed(3))
       }
@@ -328,8 +429,17 @@ export default function JournalSpreadCarousel({
         pos.current = tw.from + (tw.to - tw.from) * tw.ease(k)
         if (k >= 1) tween.current = null
       }
+      const ot = openTween.current
+      if (ot) {
+        const k = ot.dur > 0 ? clamp((t - ot.t0) / ot.dur, 0, 1) : 1
+        open.current = ot.from + (ot.to - ot.from) * k
+        if (k >= 1) {
+          openTween.current = null
+          ot.done?.()
+        }
+      }
       paint()
-      if (tween.current) raf.current = requestAnimationFrame(frame)
+      if (tween.current || openTween.current) raf.current = requestAnimationFrame(frame)
     },
     [paint],
   )
@@ -337,6 +447,35 @@ export default function JournalSpreadCarousel({
   const kick = React.useCallback(() => {
     if (!raf.current) raf.current = requestAnimationFrame(frame)
   }, [frame])
+
+  const openTo = React.useCallback(
+    (to: number, done?: () => void) => {
+      const dur = reducedRef.current ? 0 : Math.abs(to - open.current) * 1100
+      openTween.current = { from: open.current, to, t0: performance.now(), dur, done }
+      kick()
+    },
+    [kick],
+  )
+
+  // Open the book once it is on screen; shut it before closing.
+  React.useEffect(() => {
+    const id = window.setTimeout(() => openTo(1), 260)
+    return () => window.clearTimeout(id)
+  }, [openTo])
+  const onCloseRef = React.useRef(onClose)
+  onCloseRef.current = onClose
+  const shut = React.useCallback(() => {
+    setZoom(null)
+    if (openTween.current?.to === 0) return
+    openTo(0, () => onCloseRef.current?.())
+  }, [openTo])
+  React.useEffect(() => {
+    if (!closeRef) return
+    closeRef.current = shut
+    return () => {
+      closeRef.current = null
+    }
+  }, [closeRef, shut])
 
   const go = React.useCallback(
     (to: number, ease = easeInOut) => {
@@ -418,7 +557,7 @@ export default function JournalSpreadCarousel({
   }
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || n < 1) return
+    if (e.button !== 0 || n < 1 || open.current < 1) return
     stop()
     tween.current = null
     drag.current = {
@@ -462,10 +601,24 @@ export default function JournalSpreadCarousel({
     }
     const hit = (e.target as HTMLElement).closest('[data-i]')
     const i = hit ? Number(hit.getAttribute('data-i')) : target.current
+    const z = (e.target as HTMLElement).closest('[data-z]')?.getAttribute('data-z')
+    if (i === target.current && z) {
+      const s = spreads[i]
+      const k = Number(z.slice(1))
+      const found = z[0] === 'p' ? s.prints?.[k]?.zoom : s.notes?.[k]?.zoom
+      if (found) setZoom(found)
+      return
+    }
     go(i)
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && zoom) {
+      e.preventDefault()
+      e.stopPropagation()
+      setZoom(null)
+      return
+    }
     const map: Record<string, number> = {
       ArrowRight: 1,
       ArrowDown: 1,
@@ -517,6 +670,11 @@ export default function JournalSpreadCarousel({
       onKeyDown={onKeyDown}
     >
       <style>{CSS}</style>
+      {onClose ? (
+        <button type="button" className="jsc-btn jsc-x" aria-label="Close" onClick={shut}>
+          <X />
+        </button>
+      ) : null}
       <div className="jsc-head">
         <h2 className="jsc-title">{title}</h2>
         <div className="jsc-meta">{pagesLabel}</div>
@@ -533,7 +691,14 @@ export default function JournalSpreadCarousel({
       >
         <div className="jsc-floor" aria-hidden="true" />
         <div className="jsc-view">
-          <div className="jsc-scene">
+          <div className="jsc-scene" ref={sceneRef}>
+            <div className="jsc-cover" ref={coverRef} aria-hidden="true">
+              <div className="jsc-cover-f">
+                <b>{title}</b>
+                <i>Learn it all, not know it all.</i>
+              </div>
+              <div className="jsc-cover-b" />
+            </div>
             {spreads.map((s, i) => (
               <div
                 key={s.id ?? i}
@@ -542,6 +707,7 @@ export default function JournalSpreadCarousel({
                 }}
                 className="jsc-item"
                 data-i={i}
+                data-cur={i === index ? '' : undefined}
                 role="group"
                 aria-roledescription="spread"
                 aria-label={(s.label ?? 'Spread ' + (i + 1)) + ', ' + (i + 1) + ' of ' + n}
@@ -595,6 +761,56 @@ export default function JournalSpreadCarousel({
           <ArrowRight />
         </button>
       </div>
+
+      {zoom ? (
+        <div
+          className="jsc-zoom"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) setZoom(null)
+          }}
+        >
+          <div className="jsc-zcard" role="dialog" aria-label={zoom.title ?? 'Note'}>
+            <button
+              type="button"
+              className="jsc-zx"
+              aria-label="Close note"
+              autoFocus
+              onClick={() => setZoom(null)}
+            >
+              <X />
+            </button>
+            {zoom.title ? <h3>{zoom.title}</h3> : null}
+            {zoom.images?.length ? (
+              <div className="jsc-zimgs">
+                {zoom.images.map((src) => (
+                  <img key={src} src={src} alt="" draggable={false} />
+                ))}
+              </div>
+            ) : null}
+            {zoom.text ? <p>{zoom.text}</p> : null}
+            {zoom.links?.length || (zoom.play !== undefined && onPlay) ? (
+              <div className="jsc-zacts">
+                {zoom.play !== undefined && onPlay ? (
+                  <button type="button" onClick={() => onPlay(zoom.play!)}>
+                    <Play /> Play this stop
+                  </button>
+                ) : null}
+                {zoom.links?.map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    download={l.download || undefined}
+                    target={l.download || l.href.startsWith('mailto:') ? undefined : '_blank'}
+                    rel="noreferrer"
+                  >
+                    {l.download ? <Download /> : <ArrowUpRight />} {l.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <p className="jsc-sr" aria-live="polite">
         {current

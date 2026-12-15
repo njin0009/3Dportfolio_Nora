@@ -1845,3 +1845,25 @@ dialog.journal {
     --book-h: clamp(420px, 66svh, 600px);
   }
 }
+
+/* Round 6: the journal is the whole page. No sheet, no details below: just the book, a bit smaller. */
+dialog.journal {
+  width: min(940px, 96vw);
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  --book-h: clamp(340px, 66svh, 580px);
+}
+dialog.journal .sheet {
+  padding: 0;
+}
+dialog.journal .book {
+  margin: 0;
+  box-shadow: 0 24px 60px #0a183a55;
+}
+@media (max-width: 730px) {
+  dialog.journal {
+    --book-h: clamp(420px, 74svh, 640px);
+  }
+}
