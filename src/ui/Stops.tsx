@@ -1,4 +1,12 @@
-import { BookOpenCheck, CarFront, MessagesSquare, Columns2, CloudCog, Landmark } from 'lucide-react'
+import {
+  BookOpenCheck,
+  CarFront,
+  MessagesSquare,
+  Columns2,
+  CloudCog,
+  Landmark,
+  Smile,
+} from 'lucide-react'
 
 export const stops = [
   {
@@ -55,6 +63,15 @@ export const stops = [
     skill: 'AI workflow design',
     scene:
       'Nora inspects the pages flagged for human review by five agents at the council offices.',
+  },
+  {
+    icon: Smile,
+    name: 'About',
+    work: 'Meet Nora',
+    where: 'Melbourne',
+    title: 'Profile, badges and side quests',
+    skill: 'About me',
+    scene: 'Nora waves from her studio, next to a latte, a sleeping cat and a game controller.',
   },
 ]
 

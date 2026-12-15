@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,15 +9,14 @@ import {
   Linkedin,
   Mail,
   MapPin,
-  Star,
   X,
 } from 'lucide-react'
-import { profile, projects, type Story } from '../content/portfolio'
-
-import { chapters, islands, type Star as StarSummary } from '../content/journey'
-import { products, productAt, type Product } from '../content/products'
+import { profile, type Story } from '../content/portfolio'
+import { chapters, islands } from '../content/journey'
+import { sceneBubbles } from '../content/products'
 import Passport from './Passport'
 import { stops } from './Stops'
+import Lab, { OutputRow, StarGrid } from './Lab'
 import { Certificates, Interests, Plan, Resume } from './Sections'
 
 export type Panel =
@@ -30,11 +29,9 @@ export type Panel =
   | 'interests'
   | 'plan'
   | 'resume'
-  | 'product'
 type Props = {
   panel: Panel
   level: number
-  product: string | null
   close: () => void
   open: (view: Panel) => void
   go: (index: number) => void
@@ -42,61 +39,6 @@ type Props = {
 export const number = (n: number) => String(n).padStart(2, '0')
 const art = (img: string) => './images/' + img
 
-function PersonalJourney() {
-  const [stop, setStop] = useState(0)
-  const stops = [
-    [
-      'China · The evidence keeper',
-      'I studied economics and finance, reconciled accounts at Dongfeng Motor, and helped archive over 100 financial documents. Later, I brought that attention to detail to Volvo infotainment testing and Python automation at iSoftStone.',
-      'v1.jpg',
-    ],
-    [
-      'China ↔ Sweden · The bridge builder',
-      'At ECARX, I helped engineering and customer teams agree on release criteria for Polestar. I learned to translate the same technical evidence into decisions different people could make together.',
-      'v3.jpg',
-    ],
-    [
-      'Melbourne · The curious builder',
-      'I studied IT at Monash and collaborated with FutureLab teammates in Australia, Malaysia and the UK. After market research at HelloRide, I led delivery and wrote code for PathwayIQ.',
-      'pathwayiq.png',
-    ],
-    [
-      'Symphony3 · The next question',
-      'I designed AI workflows for council websites. From financial records to software releases, I keep returning to one question: what evidence helps people make a decision with confidence?',
-      'v4-1.jpg',
-    ],
-  ]
-  return (
-    <>
-      <p className="minor">Personal constellation</p>
-      <h2>Every move left a star.</h2>
-      <p>Follow my path from finance to testing, product and engineering.</p>
-      <div className="flight-path">
-        {stops.map(([title], i) => (
-          <button
-            key={title}
-            className={stop === i ? 'active' : ''}
-            aria-label={title}
-            aria-current={stop === i ? 'step' : undefined}
-            onClick={() => setStop(i)}
-          >
-            <Star size={18} />
-            <small>{number(i + 1)}</small>
-          </button>
-        ))}
-      </div>
-      <section className="memory-card" key={stop}>
-        <img className="cover" src={art(stops[stop][2])} alt={stops[stop][0]} />
-        <h3>{stops[stop][0]}</h3>
-        <p>{stops[stop][1]}</p>
-        <button className="primary" onClick={() => setStop((stop + 1) % stops.length)}>
-          {stop === stops.length - 1 ? 'Travel again' : 'Follow my next move'}
-          <ArrowRight size={18} />
-        </button>
-      </section>
-    </>
-  )
-}
 const playerStats: [string, string][] = [
   ['Based in', 'Melbourne, Australia'],
   ['Worked in', 'China · Sweden (on site in Gothenburg) · Australia'],
@@ -113,10 +55,7 @@ function PlayerCard() {
     <>
       <p className="minor">Player profile</p>
       <h2>Hi, I’m Nora.</h2>
-      <p>
-        I like the moment when a messy problem turns into a decision people can stand behind. The
-        quick facts:
-      </p>
+      <p>I turn messy problems into decisions people can stand behind.</p>
       <dl className="player">
         {playerStats.map(([label, value]) => (
           <div key={label}>
@@ -174,99 +113,10 @@ function Contact() {
     </>
   )
 }
-const starLabels = [
-  ['situation', 'S', 'Situation'],
-  ['task', 'T', 'Task'],
-  ['action', 'A', 'Action'],
-  ['result', 'R', 'Result'],
-] as const
-
-function StarGrid({ star }: { star: StarSummary }) {
-  return (
-    <ol className="star">
-      {starLabels.map(([key, letter, label]) => (
-        <li key={key} className={key}>
-          <i aria-hidden="true">{letter}</i>
-          <small>{label}</small>
-          <p>{star[key]}</p>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function ProductCallout({ item, onOpen }: { item: Product; onOpen?: () => void }) {
-  const Icon = item.icon
-  return (
-    <section className="ship" style={{ '--hue': item.hue } as CSSProperties}>
-      <i aria-hidden="true">
-        <Icon />
-      </i>
-      <span>
-        <small>{item.kind} · what I shipped</small>
-        <b>{item.name}</b>
-      </span>
-      <a className="primary" href={item.live[1]} target="_blank" rel="noreferrer">
-        {item.live[0]} <ArrowUpRight size={18} />
-      </a>
-      {onOpen && (
-        <button className="glass" onClick={onOpen}>
-          STAR card
-        </button>
-      )}
-    </section>
-  )
-}
-
-function ProductCard({ item, story }: { item: Product; story?: () => void }) {
-  const Icon = item.icon
-  return (
-    <div className="product" style={{ '--hue': item.hue } as CSSProperties}>
-      <div className="product-head">
-        <i aria-hidden="true">
-          <Icon />
-        </i>
-        <span>
-          <p className="minor">{item.kind}</p>
-          <h2>{item.name}</h2>
-        </span>
-      </div>
-      <p className="post-line">
-        <b>{item.role}</b> · {item.when}
-        <br />
-        <MapPin size={15} aria-hidden="true" /> {item.place}
-      </p>
-      <a className="primary go-live" href={item.live[1]} target="_blank" rel="noreferrer">
-        {item.live[0]} <ArrowUpRight size={20} />
-      </a>
-      <StarGrid star={item.star} />
-      {item.note && <p className="plain">{item.note}</p>}
-      <div className="links">
-        {item.more?.map(([label, url]) => (
-          <a key={url} target="_blank" rel="noreferrer" href={url}>
-            {label}
-            <ArrowUpRight />
-          </a>
-        ))}
-        {story && (
-          <button className="story-link" onClick={story}>
-            Read the full chapter <ArrowRight size={17} />
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function Detail({ story, onProduct }: { story: Story; onProduct?: (id: string) => void }) {
-  const index = chapters.findIndex(
-    (c) =>
-      c.story === story ||
-      c.name === story.title ||
-      (story.title === 'Council migration' && c.name === 'Symphony3'),
-  )
+function Detail({ story }: { story: Story }) {
+  const index = chapters.findIndex((c) => c.story === story)
   const chapter = chapters[index]
-  const shipped = index >= 0 ? productAt(index + 1) : []
+  const shipped = index >= 0 ? sceneBubbles[index + 1].filter((b) => b.url).map((b) => b.id) : []
   return (
     <>
       <img className="cover" alt={story.title} src={art(story.image)} />
@@ -277,13 +127,7 @@ function Detail({ story, onProduct }: { story: Story; onProduct?: (id: string) =
       )}
       <h2>{story.title}</h2>
       <p className="lead">{story.intro}</p>
-      {shipped.map((item) => (
-        <ProductCallout
-          key={item.id}
-          item={item}
-          onOpen={onProduct && (() => onProduct(item.id))}
-        />
-      ))}
+      <OutputRow ids={shipped} />
       {chapter && (
         <>
           <h3 className="label">The short version</h3>
@@ -310,23 +154,10 @@ function Detail({ story, onProduct }: { story: Story; onProduct?: (id: string) =
           <span key={skill}>{skill}</span>
         ))}
       </div>
-      {!!story.links?.length && (
-        <div className="links">
-          {story.links.map(([label, url]) => (
-            <a key={url} target="_blank" rel="noreferrer" href={url}>
-              {label}
-              <ArrowUpRight />
-            </a>
-          ))}
-        </div>
-      )}
     </>
   )
 }
-export default function Panels({ panel, level, product: productId, close, open, go }: Props) {
-  const [project, setProject] = useState<Story | null>(null)
-  const [pick, setPick] = useState<string | null>(null)
-  const item = products.find((p) => p.id === (panel === 'product' ? productId : pick))
+export default function Panels({ panel, level, close, open, go }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = dialog.current!
@@ -336,15 +167,15 @@ export default function Panels({ panel, level, product: productId, close, open, 
   useEffect(() => {
     dialog.current?.scrollTo(0, 0)
     dialog.current?.focus()
-  }, [panel, project, pick])
+  }, [panel])
   return (
     <dialog
       ref={dialog}
-      aria-label={project?.title || panel}
+      aria-label={panel}
       className={panel}
       onCancel={(e) => {
         e.preventDefault()
-        project ? setProject(null) : close()
+        close()
       }}
       onClick={(e) => {
         if (e.target === dialog.current) close()
@@ -352,14 +183,8 @@ export default function Panels({ panel, level, product: productId, close, open, 
     >
       <div className="sheet">
         <div className="sheetbar">
-          <button
-            className="back"
-            onClick={() =>
-              panel === 'story' && pick ? setPick(null) : project ? setProject(null) : close()
-            }
-          >
-            <ArrowLeft size={17} />{' '}
-            {panel === 'story' && pick ? 'Chapter' : project ? 'Projects' : 'Back to journey'}
+          <button className="back" onClick={close}>
+            <ArrowLeft size={17} /> Back
           </button>
           <button className="close" onClick={close} aria-label="Close">
             <X size={22} />
@@ -370,27 +195,18 @@ export default function Panels({ panel, level, product: productId, close, open, 
         {panel === 'interests' && <Interests />}
         {panel === 'plan' && <Plan open={open} />}
         {panel === 'resume' && <Resume go={go} />}
-        {panel === 'product' && item && (
-          <ProductCard
-            item={item}
-            story={level === item.level ? () => open('story') : () => go(item.level)}
-          />
-        )}
         {panel === 'about' && (
           <>
             <PlayerCard />
-            <Interests />
-            <PersonalJourney />
             <button className="primary" onClick={() => open('contact')}>
-              Send a signal <ArrowRight />
+              Say hi <ArrowRight />
             </button>
           </>
         )}
         {panel === 'map' && (
           <>
             <p className="minor">Career map · China → Sweden → Australia</p>
-            <h2>How I became a builder</h2>
-            <p>Start at my first desk or jump to a decision I faced along the way.</p>
+            <h2>Pick a stop</h2>
             <div className="tiles">
               {islands.map(({ name }, i) => (
                 <button key={name} className={level === i ? 'here' : ''} onClick={() => go(i)}>
@@ -404,32 +220,10 @@ export default function Panels({ panel, level, product: productId, close, open, 
             </div>
           </>
         )}
-        {panel === 'projects' &&
-          (project ? (
-            <Detail key={project.title} story={project} />
-          ) : (
-            <>
-              <p className="minor">Portfolio</p>
-              <h2>Things I’ve shipped</h2>
-              <p>Each case file opens with the short version first, then the story behind it.</p>
-              <div className="projectList">
-                {projects.map((item) => (
-                  <button key={item.title} onClick={() => setProject(item)}>
-                    <img src={art(item.image)} alt="" />
-                    <span>
-                      <b>{item.title}</b>
-                      <small>{item.skills.slice(0, 3).join(' · ')}</small>
-                    </span>
-                    <ArrowRight />
-                  </button>
-                ))}
-              </div>
-            </>
-          ))}
-        {panel === 'story' && level > 0 && pick && item && <ProductCard item={item} />}
-        {panel === 'story' && level > 0 && !(pick && item) && (
+        {panel === 'projects' && <Lab go={go} />}
+        {panel === 'story' && chapters[level - 1] && (
           <>
-            <Detail story={chapters[level - 1].story} onProduct={setPick} />
+            <Detail story={chapters[level - 1].story} />
             <p className="bridge">{chapters[level - 1].bridge}</p>
             <button
               className="primary"

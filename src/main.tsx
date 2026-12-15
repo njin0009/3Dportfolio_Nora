@@ -7,11 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  Award,
   Hand,
   Menu,
   Rocket,
-  Smile,
+  Sparkles,
+  Mail,
   Play,
   Volume2,
   VolumeX,
@@ -25,37 +25,31 @@ import Island from './ui/Island'
 import { stops, StopIcon } from './ui/Stops'
 import Cosmos from './ui/Cosmos'
 import Passport from './ui/Passport'
-import Tokens from './ui/Tokens'
-import { productAt } from './content/products'
+import Bubbles from './ui/Bubbles'
+import { sceneBubbles } from './content/products'
 import Panels, { number, type Panel } from './ui/Panels'
 import { chime, sound, scoreChapter, soften } from './sound'
 import './style.css'
 import './panels.css'
 
 const total = islands.length
-const sections: [Panel, string][] = [
+/** The About scene is the last stop on the track; the chapters come before it. */
+const ABOUT = total - 1
+const sections: [Panel | 'about-scene', string][] = [
   ['map', 'Journey'],
   ['projects', 'Projects'],
-  ['about', 'About'],
-  ['certificates', 'Badges'],
-  ['plan', 'Future'],
+  ['about-scene', 'About'],
   ['resume', 'Résumé'],
-]
-/** Stops after the six chapters: what I hold, who I am, and the chapter still to write. */
-const extras: [Panel, string, typeof Award][] = [
-  ['certificates', 'Badges unlocked', Award],
-  ['about', 'About me and side quests', Smile],
-  ['plan', 'Chapter 06 · loading', Rocket],
 ]
 function App() {
   const [level, setLevel] = useState(0),
     [panel, setPanel] = useState<Panel | null>(null)
   const [audio, setAudio] = useState(false),
     [menu, setMenu] = useState(false)
-  const [choice, setChoice] = useState<number | null>(null),
-    [product, setProduct] = useState<string | null>(null)
-  const chapter = chapters[level - 1]
+  const [choice, setChoice] = useState<number | null>(null)
   const home = level === 0,
+    about = level === ABOUT,
+    chapter = home || about ? null : chapters[level - 1],
     here = islands[level]
   useEffect(() => soften(panel !== null), [panel])
   function open(view: Panel) {
@@ -63,9 +57,9 @@ function App() {
     setPanel(view)
     chime()
   }
-  function show(id: string) {
-    setProduct(id)
-    open('product')
+  function visit(target: string) {
+    if (target === 'about-scene') go(ABOUT)
+    else open(target as Panel)
   }
   function go(index: number) {
     setMenu(false)
@@ -96,16 +90,20 @@ function App() {
           Nora Jin
         </button>
         <nav className={menu ? 'show' : ''} aria-label="Sections">
-          {sections.map(([view, label]) => (
-            <button
-              key={view}
-              className={(panel ?? 'map') === view ? 'selected' : ''}
-              aria-current={panel === view ? 'page' : undefined}
-              onClick={() => open(view)}
-            >
-              {label}
-            </button>
-          ))}
+          {sections.map(([view, label]) => {
+            const on =
+              view === 'about-scene' ? !panel && about : (panel ?? 'map') === view && !about
+            return (
+              <button
+                key={view}
+                className={on ? 'selected' : ''}
+                aria-current={on ? 'page' : undefined}
+                onClick={() => visit(view)}
+              >
+                {label}
+              </button>
+            )
+          })}
         </nav>
         <div className="tools">
           <button
@@ -138,7 +136,7 @@ function App() {
         key={'text' + level}
         aria-live="polite"
       >
-        {!home && (
+        {chapter && (
           <button
             className="universe-back"
             onClick={() => (choice !== null ? setChoice(null) : go(Math.max(0, level - 1)))}
@@ -149,13 +147,19 @@ function App() {
         )}
         {home ? (
           <div className="hello">Hi, I’m</div>
+        ) : about ? (
+          <div className="eyebrow">
+            About <span /> Player profile
+          </div>
         ) : (
-          <>
-            <div className="eyebrow">
-              Chapter {number(level)} <span /> {stops[level].skill}
-            </div>
-            <Passport where={chapter.facts.where} roles={chapter.facts.roles} />
-          </>
+          chapter && (
+            <>
+              <div className="eyebrow">
+                Chapter {number(level)} <span /> {stops[level].skill}
+              </div>
+              <Passport where={chapter.facts.where} roles={chapter.facts.roles} />
+            </>
+          )
         )}
         <h1>
           {here.title}
@@ -171,7 +175,7 @@ function App() {
           </div>
         )}
         <p key={choice} className={choice === null ? '' : 'answer'}>
-          {choice === null ? here.intro : chapter.choices[choice][1]}
+          {choice === null || !chapter ? here.intro : chapter.choices[choice][1]}
         </p>
         {home && (
           <ul className="stats" aria-label="At a glance">
@@ -189,7 +193,7 @@ function App() {
             </li>
           </ul>
         )}
-        {!home && choice !== null && (
+        {chapter && choice !== null && (
           <p className="result">
             <b>Result</b> {chapter.facts.result}
           </p>
@@ -202,7 +206,22 @@ function App() {
             </button>
             <button className="glass" onClick={() => open('resume')}>
               <FileText size={19} />
-              Skip to résumé
+              Résumé view
+            </button>
+            <button className="glass" onClick={() => open('projects')}>
+              <Sparkles size={19} />
+              Projects
+            </button>
+          </div>
+        ) : !chapter ? (
+          <div className="actions">
+            <button className="primary" onClick={() => open('contact')}>
+              <Mail size={19} />
+              Say hi
+            </button>
+            <button className="glass" onClick={() => open('plan')}>
+              <Rocket size={19} />
+              Future
             </button>
           </div>
         ) : choice === null ? (
@@ -228,9 +247,9 @@ function App() {
             </button>
             <button
               className="glass"
-              onClick={() => (level === total - 1 ? open('plan') : go(level + 1))}
+              onClick={() => (level === ABOUT - 1 ? open('plan') : go(level + 1))}
             >
-              {level === total - 1 ? 'Chapter 06: loading' : 'Next chapter'}
+              {level === ABOUT - 1 ? 'Chapter 06: loading' : 'Next chapter'}
               <ArrowRight size={17} />
             </button>
             <button
@@ -245,11 +264,13 @@ function App() {
         )}
       </section>
       <Island level={level} answered={choice !== null}>
-        <Tokens level={level} open={show} />
+        <Bubbles level={level} open={visit} />
       </Island>
       <div className="guide">
         <Hand size={17} />{' '}
-        {productAt(level).length ? 'Tap the floating logo to see what I shipped' : 'Drag to rotate'}
+        {sceneBubbles[level].some((b) => b.url)
+          ? 'Tap a bubble to open what I shipped'
+          : 'Tap a bubble · drag to rotate'}
       </div>
       <footer>
         <div className="stepper">
@@ -273,42 +294,31 @@ function App() {
         </div>
         <div className="progress" aria-label="Journey stops">
           {islands.map((isle, i) => (
-            <button
-              key={isle.name}
-              title={stops[i].name + ' · ' + stops[i].work}
-              aria-label={'Go to ' + isle.name}
-              className={i === level ? 'current' : ''}
-              aria-current={i === level ? 'step' : undefined}
-              onClick={() => go(i)}
-            >
-              <StopIcon level={i} />
-            </button>
+            <span key={isle.name} className="slot">
+              {i === ABOUT && <i className="gap" aria-hidden="true" />}
+              <button
+                title={stops[i].name + ' · ' + stops[i].work}
+                aria-label={'Go to ' + isle.name}
+                className={i === level ? 'current' : ''}
+                aria-current={i === level ? 'step' : undefined}
+                onClick={() => go(i)}
+              >
+                <StopIcon level={i} />
+              </button>
+            </span>
           ))}
-          <i className="gap" aria-hidden="true" />
-          {extras.map(([view, label, Icon]) => (
-            <button
-              key={view}
-              title={label}
-              aria-label={label}
-              className={
-                'extra' + (panel === view ? ' current' : '') + (view === 'plan' ? ' next' : '')
-              }
-              onClick={() => open(view)}
-            >
-              <Icon />
-            </button>
-          ))}
+          <button
+            title="Future · chapter 06 loading"
+            aria-label="Future · chapter 06 loading"
+            className={'extra next' + (panel === 'plan' ? ' current' : '')}
+            onClick={() => open('plan')}
+          >
+            <Rocket />
+          </button>
         </div>
       </footer>
       {panel && (
-        <Panels
-          panel={panel}
-          level={level}
-          product={product}
-          open={open}
-          go={go}
-          close={() => setPanel(null)}
-        />
+        <Panels panel={panel} level={level} open={open} go={go} close={() => setPanel(null)} />
       )}
     </main>
   )

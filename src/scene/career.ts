@@ -22,7 +22,7 @@ const mint = '#65f2d3',
   paper = '#fff1ce',
   brass = '#eda554'
 type Update = (time: number, answered: boolean) => void
-const accents = ['#ffb04e', '#ff754e', '#ff9aba', '#62e5ff', '#57f2d4', '#c1a8ff']
+const accents = ['#ffb04e', '#ff754e', '#ff9aba', '#62e5ff', '#57f2d4', '#c1a8ff', '#ffd166']
 
 function sign(
   p: Parent,
@@ -428,15 +428,97 @@ function audit(p: Parent, live: Parent): Update {
   }
 }
 
-const build = [archive, cockpit, interviews, compare, relay, audit]
+// About: a cosy studio. Latte with a heart, a sleeping cat, books, a controller and a paper plane.
+function studio(p: Parent, live: Parent): Update {
+  const robot = nora(live, 6, -0.55, 0.03, 0.05, 0.3)
+  const rug = cyl(p, '#ffcf8a', -0.3, 0.012, 0.3, 2.2, 0.05, 2.2, 48)
+  rug.scale.z = 0.72
+  // Low table with a latte.
+  const table = group(p, 1.55, 0, 0.75)
+  cyl(table, navy, 0, 0.3, 0, 0.11, 0.6)
+  cyl(table, brass, 0, 0.04, 0, 0.42, 0.08, 0.42, 24)
+  cyl(table, '#ffe2bd', 0, 0.64, 0, 0.92, 0.1, 0.92, 40)
+  cyl(table, white, 0.1, 0.86, 0.05, 0.25, 0.34, 0.3, 24)
+  cyl(table, '#b8794a', 0.1, 1.034, 0.05, 0.285, 0.012, 0.285, 24)
+  for (const s of [-1, 1]) orb(table, white, 0.1 + s * 0.065, 1.045, 0.01, 0.085, 0.02, 0.085)
+  box(table, white, 0.1, 1.045, 0.085, 0.12, 0.018, 0.12).rotation.y = Math.PI / 4
+  ring(table, white, 0.4, 0.88, 0.05, 0.1, 0.028)
+  box(table, '#ff8da1', -0.42, 0.72, 0.2, 0.42, 0.06, 0.3, 0.02).rotation.y = 0.4
+  // Books, stacked.
+  for (let i = 0; i < 4; i++)
+    box(
+      p,
+      [berry, mint, '#9d7df3', gold][i],
+      2.2 - i * 0.03,
+      0.1 + i * 0.17,
+      -1.55,
+      1.05 - i * 0.1,
+      0.16,
+      0.72,
+      0.03,
+    ).rotation.y = i * 0.18 - 0.2
+  // A sleeping cat on a cushion.
+  const cat = group(p, -2.25, 0, -1.2, 0.5)
+  cyl(cat, '#7c6cf0', 0, 0.1, 0, 0.7, 0.2, 0.7, 32).scale.z = 0.8
+  orb(cat, '#ffb35c', 0, 0.42, 0, 0.52, 0.3, 0.4, 2)
+  orb(cat, '#ffb35c', 0.42, 0.5, 0.18, 0.26, 0.23, 0.24, 2)
+  for (const s of [-1, 1]) cyl(cat, '#ffb35c', 0.48, 0.73, 0.18 + s * 0.12, 0.07, 0.15, 0.005, 6)
+  for (const s of [-1, 1]) box(cat, navy, 0.64, 0.52, 0.18 + s * 0.09, 0.02, 0.018, 0.07)
+  box(cat, '#e8913a', -0.05, 0.58, 0, 0.18, 0.06, 0.3)
+  const tail = group(live, -2.25, 0.3, -1.2, 0.5)
+  rod(tail, '#ffb35c', [-0.4, 0, 0], [-0.55, 0.05, 0.42], 0.075)
+  // A game controller on the rug.
+  const pad = group(p, -0.4, 0.05, 1.75, -0.3)
+  box(pad, '#4b5be0', 0, 0.08, 0, 0.82, 0.16, 0.42, 0.08)
+  for (const s of [-1, 1]) orb(pad, '#4b5be0', s * 0.36, 0.07, 0.12, 0.2, 0.09, 0.22)
+  box(pad, white, -0.22, 0.17, 0, 0.18, 0.03, 0.05)
+  box(pad, white, -0.22, 0.17, 0, 0.05, 0.03, 0.18)
+  for (const [x, z, c] of [
+    [0.2, -0.06, berry],
+    [0.3, 0.04, mint],
+  ] as const)
+    orb(pad, c, x, 0.17, z, 0.045)
+  // Live pieces: steam over the cup and a paper plane on a loop.
+  const steam = [0, 1, 2].map((i) => orb(live, '#ffffff', 1.65, 1.3 + i * 0.25, 0.8, 0.07))
+  const plane = group(live)
+  const wing = new T.BufferGeometry()
+  wing.setAttribute(
+    'position',
+    new T.Float32BufferAttribute(
+      [0, 0, 0.42, -0.3, 0, -0.25, 0, 0.06, -0.15, 0, 0, 0.42, 0.3, 0, -0.25, 0, 0.06, -0.15],
+      3,
+    ),
+  )
+  wing.computeVertexNormals()
+  shape(plane, wing, new T.MeshStandardMaterial({ color: white, side: T.DoubleSide }), 0, 0, 0)
+  return (t, answered) => {
+    const wave = Math.sin(t * 5.2)
+    robot.right(0.78 + 0.12 * wave, 2.15 + (answered ? 0.2 : 0), 0.38)
+    robot.left(-0.55, 0.95, 0.5)
+    robot.look(t, 0.18 + 0.1 * Math.sin(t * 0.9), 0.05)
+    steam.forEach((puff, i) => {
+      const k = (t * 0.45 + i / 3) % 1
+      puff.position.set(1.65 + 0.06 * Math.sin(t * 3 + i), 1.25 + k * 0.85, 0.8)
+      puff.scale.setScalar(0.04 + 0.1 * Math.sin(Math.PI * k))
+    })
+    const a = t * 0.7
+    plane.position.set(2.1 * Math.cos(a), 3.05 + 0.18 * Math.sin(a * 2), 1.4 * Math.sin(a) - 0.3)
+    plane.rotation.set(0.15 * Math.sin(a * 2), -a, -0.35)
+    tail.rotation.y = 0.35 * Math.sin(t * 1.3)
+  }
+}
+
+const build = [archive, cockpit, interviews, compare, relay, audit, studio]
 export function createStage(index: number) {
   const root = new T.Group(),
     fixed = group(root),
     live = group(root)
   const accent = accents[index]
-  const surface = ['#de9856', '#4a5876', '#f6c2a0', '#678ddb', '#264363', '#a893d5'][index]
-  // Layered plinths are a ledger, a road, a table, a keyboard, a circuit and civic steps.
-  if (index === 2 || index === 4) {
+  const surface = ['#de9856', '#4a5876', '#f6c2a0', '#678ddb', '#264363', '#a893d5', '#ff9f7a'][
+    index
+  ]
+  // Layered plinths are a ledger, a road, a table, a keyboard, a circuit, civic steps and a rug.
+  if (index === 2 || index === 4 || index === 6) {
     for (const [y, r, h, c] of [
       [-0.45, 3.35, 0.4, night],
       [-0.26, 3.52, 0.1, accent],

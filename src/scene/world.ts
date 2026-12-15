@@ -103,7 +103,7 @@ export function setup(
   canvas.onlostpointercapture = () => {
     drag = false
   }
-  const angle = [-0.32, 0.39, -0.17, -0.21, 0.21, -0.26]
+  const angle = [-0.32, 0.39, -0.17, -0.21, 0.21, -0.26, -0.2]
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     if (document.hidden || document.querySelector('dialog[open]')) return

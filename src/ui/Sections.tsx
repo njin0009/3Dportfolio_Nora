@@ -1,4 +1,15 @@
-import { ArrowRight, ArrowUpRight, Award, BadgeCheck, Hourglass, Mail } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BadgeCheck,
+  Hourglass,
+  Mail,
+  MapPin,
+  Rocket,
+  Sparkles,
+} from 'lucide-react'
 import {
   careerPlan,
   certificates,
@@ -20,8 +31,7 @@ export function Certificates() {
       <p className="minor">
         <Award size={17} /> Badges unlocked · 2 / 5
       </p>
-      <h2>Certified, and still levelling up</h2>
-      <p>Two certificates earned, three in progress. The skills below come from real projects.</p>
+      <h2>Still levelling up</h2>
       <div className="cert-grid">
         {earned.map((c) => (
           <article key={c.name} className="cert earned">
@@ -68,51 +78,93 @@ export function Interests() {
     <>
       <p className="minor">Side quests</p>
       <h2>Off the clock</h2>
-      <p>Most of these end up feeding back into my work, especially the agents and the games.</p>
-      <div className="interest-grid">
-        {interests.map(({ name, detail, icon: Icon }) => (
-          <article key={name}>
-            <i>
-              <Icon />
-            </i>
-            <b>{name}</b>
-            <p>{detail}</p>
-          </article>
-        ))}
-      </div>
+      <p>Tap a bubble.</p>
+      <QuestBubbles />
     </>
   )
 }
 
+function QuestBubbles() {
+  const [on, setOn] = useState(0)
+  return (
+    <>
+      <div className="quest-bubbles" role="group" aria-label="Interests">
+        {interests.map(({ name, icon: Icon }, i) => (
+          <button
+            key={name}
+            className={on === i ? 'on' : ''}
+            aria-pressed={on === i}
+            onClick={() => setOn(i)}
+            style={{ '--i': i } as CSSProperties}
+          >
+            <span className="orb" aria-hidden="true">
+              <Icon />
+            </span>
+            <b>{name}</b>
+          </button>
+        ))}
+      </div>
+      <p className="quest-note" key={on}>
+        {interests[on].detail}
+      </p>
+    </>
+  )
+}
+
+const short = (name: string) =>
+  name.match(/\(([^)]+)\)/)?.[1] ?? name.replace(/^(Microsoft|AWS Certified) /, '')
+
+/** A road from where I've been to where I'm heading, with certificates as stepping stones. */
 export function Plan({ open }: Pick<Nav, 'open'>) {
+  const earned = certificates.filter((c) => c.status === 'earned')
+  const working = certificates.filter((c) => c.status === 'in-progress')
+  const [now, next, always] = careerPlan
   return (
     <>
       <p className="minor">Chapter 06 · loading</p>
-      <h2>To be continued, maybe with your team.</h2>
-      <div className="loading" role="img" aria-label="Next chapter loading">
-        <span />
-      </div>
-      <p>
-        I’m looking for business analyst, product owner and analyst roles in Melbourne. Here’s the
-        route I’m on.
-      </p>
-      <ol className="plan">
-        {careerPlan.map((step) => (
-          <li key={step.when}>
-            <small>{step.when}</small>
-            <b>{step.title}</b>
-            <p>{step.detail}</p>
-          </li>
-        ))}
+      <h2>Where I’m heading</h2>
+      <ol className="road">
+        <li className="stop past">
+          <i aria-hidden="true">
+            <BadgeCheck />
+          </i>
+          <small>2021 – 2026</small>
+          <b>Finance → testing → product → delivery</b>
+        </li>
+        <li className="stones" aria-label="Certificates earned">
+          {earned.map((c) => (
+            <span key={c.name} className="earned">
+              <BadgeCheck size={14} /> {short(c.name)}
+            </span>
+          ))}
+        </li>
+        <li className="stop now">
+          <span className="pin">You are here</span>
+          <i aria-hidden="true">
+            <MapPin />
+          </i>
+          <small>{now.when}</small>
+          <b>{now.title}</b>
+        </li>
+        <li className="stones" aria-label="Certificates in progress">
+          {working.map((c) => (
+            <span key={c.name}>
+              <Hourglass size={14} /> {short(c.name)}
+              {c.note?.includes('2027') ? ' · Jan 2027' : ''}
+            </span>
+          ))}
+        </li>
+        <li className="stop next">
+          <i aria-hidden="true">
+            <Rocket />
+          </i>
+          <small>{next.when}</small>
+          <b>{next.title}</b>
+        </li>
       </ol>
-      <div className="badges-mini">
-        {certificates.map((c) => (
-          <span key={c.name} className={c.status === 'earned' ? 'earned' : ''}>
-            {c.status === 'earned' ? <BadgeCheck size={15} /> : <Hourglass size={15} />}
-            {c.name.match(/\(([^)]+)\)/)?.[1] ?? c.name.replace(/^(Microsoft|AWS Certified) /, '')}
-          </span>
-        ))}
-      </div>
+      <p className="always">
+        <Sparkles size={16} aria-hidden="true" /> {always.title}: {always.detail}
+      </p>
       <button className="primary" onClick={() => open('contact')}>
         Write chapter 06 with me <ArrowRight />
       </button>

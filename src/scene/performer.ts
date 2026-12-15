@@ -4,7 +4,7 @@ import { type Parent, group, box, orb, ring, cyl, rod, navy, white, gold, bake }
 const hair = '#211d35',
   screen = '#101631',
   cyan = '#66fff5'
-const uniforms = ['#347369', '#ea5435', '#8154b9', '#2266cb', '#237a91', '#5445b4']
+const uniforms = ['#347369', '#ea5435', '#8154b9', '#2266cb', '#237a91', '#5445b4', '#e0567a']
 
 // Hands are targets in the character's local space. Two rigid links meet at the elbow.
 function arm(parent: Parent, side: number, colour: string) {
@@ -95,7 +95,7 @@ export function nora(root: Parent, stage: number, x: number, y: number, z: numbe
     box(head, suit, 0, 0.82, 0, 1.53, 0.14, 0.43, 0.07)
     for (const i of [-1, 0, 1]) orb(head, cyan, i * 0.18, 0.84, 0.22, 0.055)
   }
-  if (stage === 5) {
+  if (stage === 5 || stage === 6) {
     for (const s of [-1, 1]) ring(head, gold, s * 0.338, -0.076, 0.923, 0.274, 0.024)
     rod(head, gold, [-0.065, -0.06, 0.924], [0.065, -0.06, 0.924], 0.022)
   }

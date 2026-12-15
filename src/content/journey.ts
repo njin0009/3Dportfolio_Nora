@@ -1,5 +1,4 @@
 import { projects, type Story } from './portfolio'
-import { products } from './products'
 
 type Choice = [label: string, response: string]
 export type Post = [title: string, org: string, when: string]
@@ -23,7 +22,15 @@ export const home = {
   setting: 'Melbourne',
   title: 'Nora Jin',
   intro:
-    'Three years turning messy evidence into clear decisions: car software releases across China and Sweden, then AI products in Australia. Now looking for business analyst, product owner and analyst roles.',
+    'Car software releases in China and Sweden, then AI products in Australia. Now looking for business analyst, product owner and analyst roles.',
+}
+
+/** The About scene sits after the six chapters. */
+export const aboutIsle = {
+  name: 'About',
+  setting: 'Melbourne',
+  title: 'Hi, I’m Nora',
+  intro: 'Business analyst who builds. Tap a bubble to meet me.',
 }
 
 export const chapters: Chapter[] = [
@@ -154,7 +161,15 @@ export const chapters: Chapter[] = [
       ],
       result: '238 careers students can compare side by side',
     },
-    star: products[0].star,
+    star: {
+      situation:
+        'Victorian students in Years 10–12 choose between TAFE, an apprenticeship and university, with pay, shortages and AI impact spread across government datasets.',
+      task: 'Build a tool that lets a student weigh careers side by side, in a team of five.',
+      action:
+        'I built the quiz, career explorer, side-by-side comparison and personal report, integrated the matched dataset and added an AI assistant. Missing growth data shows as “Unknown”.',
+      result:
+        'Launched at the Monash Expo with 238 careers and no sign-up. Around 60 students, teachers and advisers tested it over three iterations.',
+    },
     choices: [
       [
         'One match',
@@ -202,7 +217,14 @@ export const chapters: Chapter[] = [
       ],
       result: 'Assistant restored and launched at the Monash Expo',
     },
-    star: products[1].star,
+    star: {
+      situation: 'In production, the browser blocked the assistant’s calls to the AI service.',
+      task: 'Get the assistant answering again before launch without exposing the API key.',
+      action:
+        'I moved the AI request into a server-side function on AWS Lambda and managed Git and releases for the second and third iterations.',
+      result:
+        'The assistant worked again, the key stayed on the server, and PathwayIQ launched at the Monash Expo.',
+    },
     choices: [
       [
         'Pause the feature',
@@ -250,7 +272,14 @@ export const chapters: Chapter[] = [
       roles: [['Business Analyst', 'Symphony3', '2026']],
       result: 'Unresolved pages flagged for human review',
     },
-    star: products[2].star,
+    star: {
+      situation:
+        'A crawler reported success on three council websites, yet whole pages were missing.',
+      task: 'Work out whether the migration was really ready to go ahead.',
+      action:
+        'I traced redirect loops, duplicates and restricted pages, designed a browser fallback, and prototyped five agents that sort pages by difficulty.',
+      result: 'Unresolved pages are listed and flagged for a person to review before go-live.',
+    },
     choices: [
       [
         'Retry the crawl',
@@ -288,4 +317,4 @@ export const chapters: Chapter[] = [
   },
 ]
 
-export const islands = [home, ...chapters]
+export const islands = [home, ...chapters, aboutIsle]
