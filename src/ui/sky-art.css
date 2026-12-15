@@ -1,0 +1,190 @@
+/* Source artwork for the backgrounds exported by tests/render-art.mjs. */
+.cosmos,
+.sky,
+.horizon,
+.dust,
+.cosmos:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cosmos {
+  z-index: -2;
+  background: #0c1334;
+}
+.sky {
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(ellipse 48% 62% at 74% 62%, var(--glow), transparent 95%),
+    linear-gradient(170deg, #080e27 6%, var(--sky) 57%, #101c3f 85%);
+  transition:
+    opacity 0.55s ease,
+    visibility 0s 0.55s;
+}
+.sky.active {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.sky0 {
+  --sky: #503b84;
+  --glow: #ff9b6b;
+  --disc: #ffd28a;
+}
+.sky1 {
+  --sky: #154976;
+  --glow: #46c6cb;
+  --disc: #c7f6eb;
+}
+.sky2 {
+  --sky: #9e426e;
+  --glow: #ffac64;
+  --disc: #ffdd89;
+}
+.sky3 {
+  --sky: #203a94;
+  --glow: #26c7ec;
+  --disc: #a2e7ff;
+}
+.sky4 {
+  --sky: #123949;
+  --glow: #12bea7;
+  --disc: #77ffda;
+}
+.sky5 {
+  --sky: #613988;
+  --glow: #ff8799;
+  --disc: #ffd8ad;
+}
+.sunrise {
+  position: absolute;
+  top: 49%;
+  left: 72%;
+  width: min(45vw, 69svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(var(--disc), transparent 84%);
+  box-shadow: 0 0 95px color-mix(in srgb, var(--disc) 30%, transparent);
+  opacity: 0.75;
+}
+.sky0 .sunrise {
+  width: min(34vw, 55svh);
+  left: 76%;
+  top: 48%;
+}
+.sky1 .sunrise {
+  opacity: 0.3;
+  width: min(32vw, 55svh);
+}
+.sky3 .sunrise,
+.sky4 .sunrise {
+  display: none;
+}
+.sky5 .sunrise {
+  top: 53%;
+}
+.cosmos:after {
+  content: '';
+  background:
+    linear-gradient(0deg, #080e27 0%, transparent 32%, transparent 82%, #060a2655),
+    linear-gradient(90deg, #080c26f7 0%, #0d1134cc 28%, transparent 59%);
+}
+.dust {
+  opacity: 0.82;
+}
+.dust i {
+  position: absolute;
+  height: 2px;
+  width: 2px;
+  background: #e4f6ff;
+  box-shadow: 0 0 6px 1px #7a9cff;
+  border-radius: 50%;
+  animation: glint 4s ease-in-out infinite;
+}
+.dust i:nth-child(5n) {
+  width: 8px;
+  height: 10px;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+}
+
+.starmap {
+  position: absolute;
+  width: min(91vw, 145svh);
+  top: 50%;
+  left: 70%;
+  transform: translate(-50%, -50%);
+}
+.starmap polyline {
+  stroke-dasharray: 45;
+  animation: trace 10s ease-in-out infinite alternate;
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 37;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.signal {
+  animation: travel 5s linear infinite;
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: -1355;
+  }
+}
+.sky:not(.active) :is(.signal, .starmap polyline) {
+  animation-play-state: paused;
+}
+@media (max-aspect-ratio: 10/11), (max-width: 730px) and (orientation: portrait) {
+  .sky {
+    background:
+      radial-gradient(ellipse 85% 43% at 50% 75%, var(--glow), transparent 93%),
+      linear-gradient(#080e27 4%, var(--sky) 67%, #131b44);
+  }
+  .horizon {
+    width: 166%;
+    left: -66%;
+    top: 32%;
+    height: 65%;
+  }
+  .sunrise,
+  .sky0 .sunrise,
+  .sky1 .sunrise,
+  .sky5 .sunrise {
+    top: 66%;
+    left: 50%;
+    width: min(78vw, 43svh);
+  }
+  .starmap {
+    width: 146%;
+    left: 50%;
+    top: 65%;
+  }
+  .cosmos:after {
+    background: linear-gradient(
+      #080d26a8 15%,
+      #0a0e326b 38%,
+      transparent 57%,
+      transparent 74%,
+      #060c25 98%
+    );
+  }
+}

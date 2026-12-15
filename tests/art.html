@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+    isolation: isolate;
+  }
+  canvas {
+    width: 896px;
+    height: 808px;
+    display: block;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .starmap {
+    display: none;
+  }
+</style>
+<div id="art"></div>
+<script type="module">
+  import { createElement } from 'react'
+  import { createRoot } from 'react-dom/client'
+  import SkyArt from '../src/ui/SkyArt'
+  import { setup } from '../src/scene/world'
+  const art = document.getElementById('art')
+  if (location.search === '?models') {
+    const canvas = document.createElement('canvas')
+    art.append(canvas)
+    const world = setup(canvas, 0, () => {})
+    window.show = (i) => world.show(i, false)
+  } else {
+    const root = createRoot(art)
+    window.show = (level) => root.render(createElement(SkyArt, { level }))
+  }
+</script>

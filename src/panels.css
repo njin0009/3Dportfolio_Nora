@@ -1,0 +1,529 @@
+dialog {
+  border: none;
+  border-radius: 32px;
+  padding: 0;
+  color: var(--ink);
+  width: min(580px, 92vw);
+  max-height: 89svh;
+  background: #fbfdff;
+  box-shadow: 0 24px 100px #07265347;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  outline: none !important;
+}
+dialog[open] {
+  animation: reveal 0.32s ease;
+}
+@keyframes reveal {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+dialog::backdrop {
+  background: #08356260;
+  backdrop-filter: blur(12px);
+}
+.sheet {
+  padding: 40px;
+  position: relative;
+}
+.sheetbar {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 2;
+  gap: 9px;
+  height: 0;
+  align-items: flex-start;
+  margin-right: -20px;
+  transform: translateY(-20px);
+  pointer-events: none;
+}
+.sheetbar button {
+  border-radius: 40px;
+  background: white;
+  box-shadow: 0 4px 15px #1f4d801e;
+  height: 40px;
+  pointer-events: auto;
+}
+.sheetbar .close {
+  width: 40px;
+}
+.sheetbar .back {
+  padding: 0 17px;
+  font-size: 14px;
+}
+.sheetbar button:hover {
+  background: var(--sun);
+}
+dialog p {
+  font-size: 15.5px;
+  line-height: 1.7;
+  margin: 12px 0;
+  color: #435777;
+  font-weight: 500;
+}
+dialog h2,
+dialog h3 {
+  font-family: var(--round);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+dialog h2 {
+  font-size: clamp(32px, 4.8vw, 43px);
+  margin: 6px 0 16px;
+}
+dialog h3 {
+  font-size: 22px;
+  margin-top: 25px;
+}
+dialog p.minor {
+  font-size: 12px;
+  letter-spacing: 0.085em;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: uppercase;
+  color: #2164c4;
+  margin: 0 32px 10px 0;
+}
+dialog .lead {
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1.54;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+dialog .primary {
+  margin: 17px 0 4px;
+  height: 47px;
+  font-size: 15px;
+  padding: 0 21px;
+}
+dialog svg {
+  flex: none;
+}
+dialog .primary svg,
+.links svg,
+.address svg {
+  width: 18px;
+  height: 18px;
+}
+.sheetbar,
+.links,
+.address,
+.tags,
+.address a,
+.links a {
+  display: flex;
+  gap: 10px;
+}
+.links,
+.tags {
+  flex-wrap: wrap;
+}
+.links a,
+.address a {
+  align-items: center;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.address,
+.links a,
+.tags span {
+  background: #e8f2ff;
+  border-radius: 15px;
+  padding: 13px 17px;
+}
+.links,
+.address {
+  margin-top: 22px;
+}
+.links a {
+  font-size: 14px;
+  color: #165abc;
+  border-radius: 25px;
+}
+.links a:hover {
+  background: #d7eaff;
+}
+.address {
+  justify-content: space-between;
+}
+.address button {
+  font-size: 12px;
+}
+.tags {
+  margin: 15px 0;
+  gap: 6px;
+}
+.tags span {
+  font-size: 12px;
+  color: #205ca8;
+  font-weight: 700;
+  padding: 7px 12px;
+}
+.portrait {
+  width: 115px;
+  aspect-ratio: 1;
+  float: right;
+  margin: 32px 0 18px 18px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.about h2 span {
+  font-size: 0.59em;
+  letter-spacing: 0;
+}
+.map {
+  width: min(760px, 92vw);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+.tiles button,
+.projectList button {
+  background: #edf5ff;
+  border-radius: 20px;
+  text-align: left;
+  position: relative;
+}
+.tiles button {
+  flex-direction: column;
+  padding: 6px 4px 16px;
+  gap: 3px;
+  border: 2px solid transparent;
+}
+.tiles img {
+  width: 79%;
+  margin-bottom: -6px;
+}
+.tiles .here,
+.tiles button:hover {
+  background: #dfedff;
+  border-color: #307af3;
+}
+.tiles svg {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.tiles span {
+  font-size: 11px;
+  color: #506890;
+}
+.tiles b {
+  font: 650 17px var(--round);
+}
+.cover,
+.inline {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 17px;
+}
+.cover {
+  aspect-ratio: 2.1;
+  margin-bottom: 22px;
+  object-position: center 32%;
+}
+.inline {
+  margin-top: 15px;
+}
+.projectList {
+  display: grid;
+  gap: 11px;
+  margin-top: 25px;
+}
+.projectList button {
+  padding: 11px 16px 11px 11px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.projectList button:hover {
+  background: #deedff;
+}
+.projectList img {
+  width: 26%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.projectList b,
+.projectList small {
+  display: block;
+}
+.projectList b {
+  font: 650 19px/1.2 var(--round);
+}
+.projectList small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #526883;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.projectList svg {
+  margin-left: auto;
+  width: 19px;
+}
+@media (max-width: 620px) {
+  dialog {
+    border-radius: 24px;
+  }
+  .sheet {
+    padding: 24px;
+  }
+  .sheetbar {
+    top: 10px;
+    transform: translateY(-10px);
+    margin-right: -10px;
+  }
+  .sheetbar .close {
+    height: 35px;
+    width: 35px;
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tiles b {
+    font-size: 15px;
+  }
+  .tiles span {
+    font-size: 10px;
+  }
+  .tiles img {
+    width: 77%;
+  }
+  .tiles svg {
+    width: 17px;
+    right: 6px;
+    top: 6px;
+  }
+  dialog p.minor {
+    font-size: 10px;
+  }
+  dialog p {
+    font-size: 14px;
+  }
+  .address {
+    font-size: 13px;
+    padding: 12px 10px;
+  }
+  .copy {
+    font-size: 0 !important;
+    gap: 0;
+  }
+  .portrait {
+    width: 76px;
+    margin-left: 6px;
+  }
+  .projectList button {
+    gap: 10px;
+    padding: 9px;
+  }
+  .projectList b {
+    font-size: 16px;
+  }
+  .projectList small {
+    font-size: 11px;
+  }
+  .links a {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .links {
+    gap: 6px;
+  }
+}
+.sheetbar {
+  top: 38px;
+}
+dialog .bridge {
+  margin: 24px 0 3px;
+  padding: 16px 18px;
+  border-left: 3px solid #4d6ce2;
+  background: #e9f0ff;
+  color: #213b70;
+  font-weight: 650;
+  border-radius: 0 13px 13px 0;
+}
+/* Observatory interiors share the sky outside. */
+dialog {
+  width: min(820px, 94vw);
+  color: #edf2ff;
+  background: radial-gradient(ellipse at top right, #44407980, transparent 65%), #101a36;
+  border: 1px solid #b9c8ff40;
+  box-shadow: 0 30px 120px #020817b0;
+}
+dialog::backdrop {
+  background: #02081b80;
+  backdrop-filter: blur(14px);
+}
+.sheet {
+  padding: 28px 36px 36px;
+}
+.sheetbar {
+  height: auto;
+  top: 0;
+  transform: none;
+  margin: 0 0 26px;
+  padding: 8px 0;
+  justify-content: space-between;
+  background: #101a36ed;
+}
+.sheetbar button {
+  background: #253351;
+  color: #edf2ff;
+}
+.sheetbar button:hover {
+  background: #46517b;
+}
+dialog p,
+.projectList small,
+.tiles span {
+  color: #bdcbe5;
+}
+dialog .lead,
+dialog h3 {
+  color: #f0f3ff;
+}
+dialog p.minor {
+  color: #b8b2ff;
+}
+.decision-console,
+.memory-card {
+  padding: 24px;
+  margin: 24px 0;
+  border: 1px solid #9caef33d;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #7e76cc22, #5696bc0a);
+}
+.memory-card {
+  animation: reveal 0.35s ease;
+}
+dialog h3 {
+  margin: 8px 0 18px;
+}
+.mission-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mission-options button {
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #b8b2ff55;
+  border-radius: 14px;
+  background: #b8b2ff12;
+}
+.mission-options button[aria-pressed='true'] {
+  border-color: #ffdb44;
+  background: #ffdb441a;
+}
+.mission-options span {
+  color: #ffdb44;
+}
+.flight-path {
+  display: flex;
+  gap: 10px;
+  margin: 26px 0;
+}
+.flight-path button {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  padding: 14px 6px;
+  border-top: 2px solid #7c8daf55;
+  color: #a6b7d6;
+}
+.flight-path button.active {
+  border-color: #ffdb44;
+  color: #ffdb44;
+  background: #ffdb440d;
+  border-radius: 0 0 12px 12px;
+}
+.flight-path small {
+  font-size: 10px;
+  line-height: 1.4;
+}
+.transmission {
+  border-left: 2px solid #ffdb44;
+  padding: 12px 18px;
+  background: #ffffff06;
+  animation: reveal 0.3s ease;
+}
+.tags span,
+.links a,
+.address {
+  background: #273955;
+  color: #d8e6ff;
+}
+.tiles button,
+.projectList button {
+  background: #223250;
+}
+.tiles .here,
+.tiles button:hover,
+.projectList button:hover {
+  background: #34456c;
+  border-color: #c7beff;
+}
+dialog .bridge {
+  color: #d8e6ff;
+  background: #273955;
+}
+.universe-back {
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #dddfff;
+}
+@media (max-width: 620px) {
+  .sheet {
+    padding: 18px;
+  }
+  .memory-card,
+  .decision-console {
+    padding: 17px;
+  }
+  .mission-options {
+    grid-template-columns: 1fr;
+  }
+  .flight-path {
+    gap: 4px;
+  }
+  .flight-path small {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-card,
+  .transmission {
+    animation: none;
+  }
+}
+
+.universe-back {
+  pointer-events: auto;
+  min-height: 30px;
+}
+.tiles b {
+  text-align: center;
+  padding-inline: 6px;
+}
+.tiles img {
+  width: 90%;
+  margin: -6% auto -5%;
+}
+.tiles .here {
+  border-color: var(--sun);
+}
+.tiles .here span {
+  color: var(--sun);
+}

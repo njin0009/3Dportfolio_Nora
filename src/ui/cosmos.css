@@ -1,0 +1,38 @@
+.cosmos,
+.cosmos picture,
+.cosmos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cosmos {
+  background: #0c1334;
+  pointer-events: none;
+  z-index: -2;
+  overflow: hidden;
+}
+.cosmos picture,
+.starmap {
+  opacity: 0;
+  transition: opacity 0.44s ease;
+  will-change: opacity;
+}
+.cosmos picture.active,
+.level3 .starmap {
+  opacity: 1;
+}
+.starmap {
+  position: absolute;
+  width: min(91vw, 145svh);
+  top: 50%;
+  left: 70%;
+  transform: translate(-50%, -50%);
+}
+@media (max-aspect-ratio: 10/11), (max-width: 730px) and (orientation: portrait) {
+  .starmap {
+    width: 146%;
+    left: 50%;
+    top: 65%;
+  }
+}
